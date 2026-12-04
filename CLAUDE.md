@@ -3,8 +3,9 @@
 Experiencia web 3D (Three.js) y video vertical para presentar a los clientes de **Reliê** (agencia de marketing inmobiliario, relie.mx) los resultados de su año. Este primer caso es el desarrollo **Chapultepec 427**. Este archivo resume la conversación anterior para continuar el trabajo.
 
 ## Qué hay en esta carpeta
-- `web/`: el sitio listo para servir (es estático: `index.html` + `lib/` + `fonts/` + logos). Probar en local con `python -m http.server 8000 -d web` y abrir http://localhost:8000.
-- `src/`: fuente editable. `template.html` + `_intro.js` (intro, sonido, gate) + `_loop.js` (recorrido, eventos sonoros, modo video) + `_tex.js` (texturas de fachada) + `_tower.js` (torre por niveles). **Edita aquí y ensambla con** `python tools/build.py` (regenera `web/index.html`).
+- `site/`: lo que se publica en **https://reliemx.github.io/** (repo `RelieMX/reliemx.github.io`, organización de GitHub de Reliê; Pages por Actions desde `site/`). `site/index.html` es una portada neutra (sin lista de clientes) y cada proyecto vive en `site/<slug>/` → `reliemx.github.io/<slug>`. Slugs: chapultepec427, palmares, torremedica, xelozia, lazaro, medicacountry, tanhiamezquitan.
+- `site/chapultepec427/`: el sitio de Chapultepec 427 (estático: `index.html` + `lib/` + `fonts/` + logos). Probar en local con `python -m http.server 8000 -d site` y abrir http://localhost:8000/chapultepec427/.
+- `src/`: fuente editable. `template.html` + `_intro.js` (intro, sonido, gate) + `_loop.js` (recorrido, eventos sonoros, modo video) + `_tex.js` (texturas de fachada) + `_tower.js` (torre por niveles). **Edita aquí y ensambla con** `python tools/build.py` (regenera `site/chapultepec427/index.html`).
 - `tools/render.py`: render del video vertical 1080×1920 cuadro por cuadro con Playwright (`index.html?video=1`) + pista de audio offline.
 - `tools/voz_gemini.py`: locución con Gemini TTS (Google AI Studio) y mezcla con la pista. Guion incluido.
 - `tools/mkfont.mjs`: genera la tipografía 3D (typeface JSON) a partir de un .woff con opentype.js.
@@ -24,10 +25,10 @@ Experiencia web 3D (Three.js) y video vertical para presentar a los clientes de 
 - **Sonido:** sintetizado con Web Audio (campanas de vidrio, colchones armónicos, soplos, ambiente de ciudad, zumbido de avioneta). Elegante, nada de videojuego.
 
 ## Datos
-Las cifras son **de ejemplo** (cliente ficticio en `web/lib/relie.js`: 4,812 leads, 612 citas, 388 visitas, 74 ventas, ROI 6.8x, 1.9M alcance). Hay que reemplazarlas por las reales de Chapultepec 427 antes de enviar.
+Las cifras son **de ejemplo** (cliente ficticio en `site/chapultepec427/lib/relie.js`: 4,812 leads, 612 citas, 388 visitas, 74 ventas, ROI 6.8x, 1.9M alcance). Hay que reemplazarlas por las reales de Chapultepec 427 antes de enviar.
 
 ## Pendiente (donde se quedó la conversación)
-1. ~~**GitHub**~~ **Hecho (2026-12-04):** repo público `FelipeVesgaRelie/relie-resultados-2026` (cuenta FelipeVesgaRelie, **nunca** felipevesga2003-blip). Pages se publica solo con `.github/workflows/pages.yml` (sube `web/`) en cada push a `main`: https://felipevesgarelie.github.io/relie-resultados-2026/ . El repo tiene identidad y credenciales locales de esa cuenta; antes de hacer push, confirmar con `gh auth status` que la cuenta activa sea FelipeVesgaRelie (`gh auth switch` si no).
+1. ~~**GitHub**~~ **Hecho (2026-12-04):** publicado en https://reliemx.github.io/chapultepec427 (organización **RelieMX**, cuenta admin FelipeVesgaRelie; **nunca** felipevesga2003-blip). El repo viejo `FelipeVesgaRelie/relie-resultados-2026` quedó solo como redirección del enlace anterior; no publicar ahí. Antes de hacer push, confirmar con `gh auth status` que la cuenta activa sea FelipeVesgaRelie (`gh auth switch` si no).
 2. **Voz (prueba hecha 2026-12-04, con cifras de ejemplo):** voz **Charon** (elegida por el usuario), modelo `gemini-3.8-flash-tts`; "Chapultepec **cuatro veintisiete**" (no "cuatrocientos"). Clave en `.env` (ignorado por git). El plan gratuito da 10 peticiones/día y 3/min: usar siempre `python tools/voz_gemini.py --toma-unica` (todo el guion en 1 petición, se corta por silencios). Para rehacer: borrar `voz/toma_unica_Charon.wav`. Unir al video: `ffmpeg -i <video>.mp4 -i frames/track_con_voz.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart <salida>.mp4` (sin `-shortest`). Entregado: `Downloads\Relie_Resultados_2026_Chapultepec427_vertical_voz.mp4`. Con las cifras reales: cambiar textos del GUION y regenerar. Si cambian los tiempos, ajustar los segundos del guion: la línea de tiempo está en `src/_loop.js` (`TOUR0`, `TOUR`, `pAt`) y las cifras aparecen en p = .2, .3, .4, .5, .6, .7.
 3. **WhatsApp:** el MP4 pesa ~39 MB; si se necesita enviar directo, comprimir (por ejemplo `-crf 26`).
 

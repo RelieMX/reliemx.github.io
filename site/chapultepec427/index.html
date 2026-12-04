@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reliê · Resultados 2026</title>
+<link rel="icon" href="logo-ink.png">
 <style>
 /*
 VOICE: Reliê, "parte de tu equipo": serena, editorial, segura.
@@ -134,7 +135,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 <body>
 <header class="top">
   <img class="re" src="logo-ink.png" alt="Reliê · Real estate marketing">
-  <div class="meta"><span>Resultados <b>2026</b></span><i></i><img class="cl" src="logo-ch-green.svg" alt="Chapultepec 427"></div>
+  <div class="meta"><span>Resultados <b class="anio">2026</b></span><i></i><img class="cl" id="clLogo" alt=""></div>
   <div class="prog"><i id="prog"></i></div>
 </header>
 <main class="track" id="track">
@@ -152,7 +153,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
   <div class="gate" id="gate"><img src="logo-ink.png" alt="Reliê"><button type="button" id="go"><i><svg viewBox="0 0 12 12"><path d="M3 1.5l7 4.5-7 4.5z"/></svg></i>Comenzar</button><button type="button" class="quiet" id="mute0">Ver sin sonido</button><small>Experiencia con sonido</small></div>
   <img class="seal" id="seal" src="logo-ink.png" alt="">
   <div class="word" id="word"><span class="re" id="re"></span><span class="swapbox"><span class="lie" id="lie"></span><span class="sul" id="sul"></span></span><i class="line" id="line"></i></div>
-  <div class="sub" id="sub">Chapultepec 427 · <b>2026</b></div>
+  <div class="sub" id="sub"><span id="subName"></span> · <b class="anio">2026</b></div>
   <button class="skip" id="skip" type="button">Saltar intro</button>
 </div>
 
@@ -162,12 +163,16 @@ import * as THREE from 'three';
 import { RoomEnvironment } from './lib/RoomEnvironment.js';
 import { FontLoader } from './lib/FontLoader.js';
 import { TextGeometry } from './lib/TextGeometry.js';
-import { CLIENTE, fmt, textCanvas, fit, reduced } from './lib/relie.js';
+import { cargarDatos, fmt, textCanvas, fit, reduced } from './lib/relie.js';
 
 {
-CLIENTE.nombre = 'Chapultepec 427';
+// ---------- Datos del proyecto (datos.json, junto a este index.html) ----------
+const CLIENTE = await cargarDatos();
+document.title = 'Reliê · Resultados ' + CLIENTE.anio + ' · ' + CLIENTE.nombre;
+{ const l = document.getElementById('clLogo'); l.src = CLIENTE.logo; l.alt = CLIENTE.nombre; }
+document.getElementById('subName').textContent = CLIENTE.nombre;
+document.querySelectorAll('.anio').forEach(e => e.textContent = CLIENTE.anio);
 const ACC = '#AD2455', INK = '#1E1E1E';
-const CH = { green: '#1D3C34', orange: '#BA5826', yellow: '#EBBC4E', blue: '#A6BBC8', warm: '#D7D2CB' }; // paleta del brandbook Chapultepec 427
 
 // ---------- Modo ----------
 const VIDEO = new URLSearchParams(location.search).has('video');   // render local del video vertical
@@ -320,7 +325,7 @@ if (!VIDEO) {
 // ---------- Escena ----------
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 await Promise.all(['400 40px "Playfair Display"', '900 40px "Playfair Display"', '300 20px Poppins', '400 20px Poppins', '500 20px Poppins'].map(f => document.fonts.load(f))).catch(() => {});
-const [logoK, logoW, chW, chB] = await Promise.all(['logo-ink.png', 'logo-white.png', 'logo-ch-white.svg', 'logo-ch-beige.svg'].map(loadImg));
+const [logoK, logoW] = await Promise.all(['logo-ink.png', 'logo-white.png'].map(loadImg));
 const pf = await new Promise((res, rej) => new FontLoader().load('lib/playfair-700.typeface.json', res, undefined, rej));
 
 const tex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -397,27 +402,24 @@ function railRect(p, x0, x1, z0, z1, y, h = .22, sides = 'nsew') {
 
 
 
-// ---------- Patrón del isotipo Chapultepec 427 (del SVG oficial) ----------
-const ISO = [[[609.45, 212.03], [566.73, 196.46], [566.73, 154.8], [609.45, 128.76]], [[567.15, 278.71], [524.42, 263.14], [524.42, 221.48], [567.15, 195.44]], [[524.85, 345.39], [482.12, 329.82], [482.12, 288.16], [524.85, 262.12]]];
-function isoPattern(g, x0, y0, w, h, cell, color, alpha) {
-  g.save(); g.beginPath(); g.rect(x0, y0, w, h); g.clip(); g.fillStyle = color; g.globalAlpha = alpha;
-  const s = cell / 130;
-  for (let yy = -1; yy * cell * 1.65 < h + cell; yy++) for (let xx = -1; xx * cell * 1.1 < w + cell; xx++) {
-    const ox = x0 + xx * cell * 1.1 + (yy % 2) * cell * .55, oy = y0 + yy * cell * 1.65;
-    for (const poly of ISO) { g.beginPath(); poly.forEach(([px, py], i) => { const X = ox + (px - 482) * s, Y = oy + (py - 128) * s; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.fill(); }
-  }
-  g.restore();
-}
-const chPanel = (w, h, logoScale = .62, pat = true) => tex(textCanvas(w, h, (g) => {
-  g.fillStyle = CH.green; g.fillRect(0, 0, w, h);
-  if (pat) isoPattern(g, 0, 0, w, h, h * .32, '#ffffff', .06);
-  if (chB) { const lw = w * logoScale, lh = lw * 760 / 1260; g.drawImage(chB, (w - lw) / 2, (h - lh) / 2, lw, lh); }
-  g.fillStyle = CH.orange; g.fillRect(0, h - h * .035, w * .25, h * .035); g.fillStyle = CH.yellow; g.fillRect(w * .25, h - h * .035, w * .25, h * .035);
-  g.fillStyle = CH.blue; g.fillRect(w * .5, h - h * .035, w * .25, h * .035); g.fillStyle = CH.warm; g.fillRect(w * .75, h - h * .035, w * .25, h * .035);
-}));
-
-// ---------- Terreno urbano ----------
+// ---------- Utilidades de escena (calle, árboles, autos) ----------
 const asphalt = std(0x45474D, { roughness: .95 }), walk = std(0xD3CEC6), curb = std(0xBDB8B0), white = std(0xF4F4F2), grassM = std(0x76A060);
+function lamp(x, z, dir = 1) { const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g); const m = std(0x5A5E66, { metalness: .6, roughness: .4 }); cyl(.07, .1, 5, m, 0, 2.5, 0, g); box(.1, .08, 1.3, m, 0, 4.95, .6 * dir, g); box(.32, .1, .5, std(0x3A3D44), 0, 4.88, 1.2 * dir, g); box(.26, .02, .42, new THREE.MeshBasicMaterial({ color: 0xFFF3D6 }), 0, 4.82, 1.2 * dir, g); }
+const leafM = [0x4F8A4C, 0x5E9A52, 0x3F7744, 0x6FA35C].map(c => std(c, { flatShading: true, roughness: .9 }));
+const leafG = new THREE.IcosahedronGeometry(1, 1);
+function tree2(x, z, s = 1, p = scene, y = 0) { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); cyl(.07 * s, .12 * s, 1.6 * s, std(0x6E5444), 0, .8 * s, 0, g, 8); [[0, 2.0, 0, .85], [.45, 1.75, .2, .6], [-.4, 1.8, -.25, .62], [.1, 2.45, -.1, .55]].forEach(([a, b, c, r]) => { const m = new THREE.Mesh(leafG, leafM[Math.floor(rng() * 4)]); m.position.set(a * s, b * s, c * s); m.scale.set(r * s, r * s * .9, r * s); m.castShadow = true; g.add(m); }); return g; }
+const carCols = [0xE9E9E6, 0x2F3137, 0x8C939B, 0xAD2455, 0x1D3C34, 0xC9C3B9];
+const glassM = std(0x26303C, { roughness: .15, metalness: .5 }), tireM = std(0x1B1B1D), rimM = std(0xB9BCC0, { metalness: .7, roughness: .3 });
+function car(color) {
+  const g = new THREE.Group(); const body = std(color, { roughness: .35, metalness: .4 });
+  box(2.1, .42, .92, body, 0, .42, 0, g); box(1.2, .38, .84, glassM, -.1, .8, 0, g); box(1.16, .06, .8, body, -.1, 1.0, 0, g);
+  box(.04, .14, .7, std(0xFFF4D8), 1.05, .5, 0, g); box(.04, .1, .7, std(0x9B1C2C), -1.05, .52, 0, g);
+  for (const [x, z] of [[.68, .44], [-.68, .44], [.68, -.44], [-.68, -.44]]) { const w = cyl(.2, .2, .16, tireM, x, .2, z, g, 18); w.rotation.x = Math.PI / 2; const r = cyl(.11, .11, .17, rimM, x, .2, z, g, 12); r.rotation.x = Math.PI / 2; }
+  scene.add(g); return g;
+}
+const movers = [];   // autos que circulan (los agrega la ciudad o el proyecto)
+
+// ---------- Entorno urbano común (avenida, calle lateral, banquetas, autos, ciudad de contexto) ----------
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), std(0xE2DCD2)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 // avenida principal (eje x) y calle lateral (eje z)
 box(500, .03, 8, asphalt, 0, .015, 13.5); box(7, .031, 500, asphalt, -17, .016, 0);
@@ -437,28 +439,15 @@ const pave = tex(textCanvas(512, 512, (g, w, h) => { g.fillStyle = '#B49A8B'; g.
 pave.wrapS = pave.wrapT = THREE.RepeatWrapping; pave.repeat.set(6, 5);
 box(24, .14, 16, std(0xffffff, { map: pave, roughness: .9 }), 2.5, .07, -.6);
 // postes de luz
-function lamp(x, z, dir = 1) { const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g); const m = std(0x5A5E66, { metalness: .6, roughness: .4 }); cyl(.07, .1, 5, m, 0, 2.5, 0, g); box(.1, .08, 1.3, m, 0, 4.95, .6 * dir, g); box(.32, .1, .5, std(0x3A3D44), 0, 4.88, 1.2 * dir, g); box(.26, .02, .42, new THREE.MeshBasicMaterial({ color: 0xFFF3D6 }), 0, 4.82, 1.2 * dir, g); }
 for (let x = -10; x <= 22; x += 8) { lamp(x, 9.5, 1); if (Math.abs(x + 4 - 2.4) > 3) lamp(x + 4, 17.7, -1); }
 // árboles
-const leafM = [0x4F8A4C, 0x5E9A52, 0x3F7744, 0x6FA35C].map(c => std(c, { flatShading: true, roughness: .9 }));
-const leafG = new THREE.IcosahedronGeometry(1, 1);
-function tree2(x, z, s = 1, p = scene, y = 0) { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); cyl(.07 * s, .12 * s, 1.6 * s, std(0x6E5444), 0, .8 * s, 0, g, 8); [[0, 2.0, 0, .85], [.45, 1.75, .2, .6], [-.4, 1.8, -.25, .62], [.1, 2.45, -.1, .55]].forEach(([a, b, c, r]) => { const m = new THREE.Mesh(leafG, leafM[Math.floor(rng() * 4)]); m.position.set(a * s, b * s, c * s); m.scale.set(r * s, r * s * .9, r * s); m.castShadow = true; g.add(m); }); return g; }
 for (let x = -9; x <= 21; x += 5) tree2(x + 2, 8.3, 1.15);
 for (let x = -26; x <= 30; x += 4.5) if (Math.abs(x - 2) > 4) tree2(x, 22.6, .9);
 for (let x = -26; x <= 30; x += 6) if (Math.abs(x + 1 - 2.4) > 3.5) tree2(x + 1, 18.9, 1.1);
 for (let z = -18; z <= 4; z += 5) { tree2(-12.6, z, 1.1); tree2(-21.6, z + 2, 1); }
 // autos (algunos estacionados, otros circulando)
-const carCols = [0xE9E9E6, 0x2F3137, 0x8C939B, 0xAD2455, 0x1D3C34, 0xC9C3B9];
-const glassM = std(0x26303C, { roughness: .15, metalness: .5 }), tireM = std(0x1B1B1D), rimM = std(0xB9BCC0, { metalness: .7, roughness: .3 });
-function car(color) {
-  const g = new THREE.Group(); const body = std(color, { roughness: .35, metalness: .4 });
-  box(2.1, .42, .92, body, 0, .42, 0, g); box(1.2, .38, .84, glassM, -.1, .8, 0, g); box(1.16, .06, .8, body, -.1, 1.0, 0, g);
-  box(.04, .14, .7, std(0xFFF4D8), 1.05, .5, 0, g); box(.04, .1, .7, std(0x9B1C2C), -1.05, .52, 0, g);
-  for (const [x, z] of [[.68, .44], [-.68, .44], [.68, -.44], [-.68, -.44]]) { const w = cyl(.2, .2, .16, tireM, x, .2, z, g, 18); w.rotation.x = Math.PI / 2; const r = cyl(.11, .11, .17, rimM, x, .2, z, g, 12); r.rotation.x = Math.PI / 2; }
-  scene.add(g); return g;
-}
 [[-6, 10.4], [-2.6, 10.4], [9.5, 10.4], [16.5, 10.4]].forEach(([x, z], i) => { const c = car(carCols[i]); c.position.set(x, 0, z); });
-const movers = [[12.5, 1, 0], [12.5, 1, 22], [14.6, -1, 8], [14.6, -1, 31], [12.5, 1, 45]].map(([z, dir, off], i) => ({ c: car(carCols[(i + 2) % 6]), z, dir, off }));
+movers.push(...[[12.5, 1, 0], [12.5, 1, 22], [14.6, -1, 8], [14.6, -1, 31], [12.5, 1, 45]].map(([z, dir, off], i) => ({ c: car(carCols[(i + 2) % 6]), z, dir, off })));
 movers.forEach(m => { m.c.rotation.y = m.dir > 0 ? 0 : Math.PI; });
 // ciudad de contexto: casas bajas cercanas y torres lejanas, con la paleta cálida
 const winT = mk((g, w, h) => { g.fillStyle = '#E7E1D8'; g.fillRect(0, 0, w, h); for (let y = 18; y < h; y += 64) for (let x = 14; x < w; x += 64) { g.fillStyle = Math.random() < .25 ? '#C9D7E6' : '#7E93AC'; g.fillRect(x, y, 34, 34); } });
@@ -470,6 +459,33 @@ for (let i = 0; i < 70; i++) {
   const far = r > 55, w = 4 + rng() * 5, h = far ? 5 + rng() * 8 : 2.5 + rng() * 4;
   block(x, z, w, 4 + rng() * 5, h); if (!far && rng() < .5) tree2(x + w * .7, z + 1, 1.1);
 }
+
+
+// ==================== Chapultepec 427 ====================
+// Escena propia del proyecto: marca a nivel de calle (valla + tótem) y la torre nivel por nivel.
+// Contrato con la plantilla: define NL, FH, baseY, lv (grupos que se construyen en orden) y ESC (cámara, grúa, avioneta).
+const CH = { green: '#1D3C34', orange: '#BA5826', yellow: '#EBBC4E', blue: '#A6BBC8', warm: '#D7D2CB' }; // paleta del brandbook Chapultepec 427
+const [chW, chB] = await Promise.all(['logo-ch-white.svg', 'logo-ch-beige.svg'].map(loadImg));
+const ESC = { C: [0, 0, -1.6], grua: { x: 4.6, z: -6.2, color: 0xEBBC4E, h: 24 }, avion: { y: 18.2, yV: 21.5 } };
+
+// ---------- Patrón del isotipo Chapultepec 427 (del SVG oficial) ----------
+const ISO = [[[609.45, 212.03], [566.73, 196.46], [566.73, 154.8], [609.45, 128.76]], [[567.15, 278.71], [524.42, 263.14], [524.42, 221.48], [567.15, 195.44]], [[524.85, 345.39], [482.12, 329.82], [482.12, 288.16], [524.85, 262.12]]];
+function isoPattern(g, x0, y0, w, h, cell, color, alpha) {
+  g.save(); g.beginPath(); g.rect(x0, y0, w, h); g.clip(); g.fillStyle = color; g.globalAlpha = alpha;
+  const s = cell / 130;
+  for (let yy = -1; yy * cell * 1.65 < h + cell; yy++) for (let xx = -1; xx * cell * 1.1 < w + cell; xx++) {
+    const ox = x0 + xx * cell * 1.1 + (yy % 2) * cell * .55, oy = y0 + yy * cell * 1.65;
+    for (const poly of ISO) { g.beginPath(); poly.forEach(([px, py], i) => { const X = ox + (px - 482) * s, Y = oy + (py - 128) * s; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.fill(); }
+  }
+  g.restore();
+}
+const chPanel = (w, h, logoScale = .62, pat = true) => tex(textCanvas(w, h, (g) => {
+  g.fillStyle = CH.green; g.fillRect(0, 0, w, h);
+  if (pat) isoPattern(g, 0, 0, w, h, h * .32, '#ffffff', .06);
+  if (chB) { const lw = w * logoScale, lh = lw * 760 / 1260; g.drawImage(chB, (w - lw) / 2, (h - lh) / 2, lw, lh); }
+  g.fillStyle = CH.orange; g.fillRect(0, h - h * .035, w * .25, h * .035); g.fillStyle = CH.yellow; g.fillRect(w * .25, h - h * .035, w * .25, h * .035);
+  g.fillStyle = CH.blue; g.fillRect(w * .5, h - h * .035, w * .25, h * .035); g.fillStyle = CH.warm; g.fillRect(w * .75, h - h * .035, w * .25, h * .035);
+}));
 
 // ---------- Identidad del proyecto a nivel de calle ----------
 // valla de obra con la marca Chapultepec 427
@@ -573,10 +589,11 @@ for (let L = 0; L < NL; L++) {
 
 
 // ---------- Grúa torre detallada ----------
-const CRY = std(0xEBBC4E, { roughness: .5, metalness: .2 });   // amarillo de la paleta del proyecto
-const crane = new THREE.Group(); crane.position.set(4.6, 0, -6.2); scene.add(crane);
+const GR = { x: 4.6, z: -6.2, color: 0xEBBC4E, h: 24, ...(ESC.grua || {}) };
+const CRY = std(GR.color, { roughness: .5, metalness: .2 });   // color de la paleta del proyecto
+const crane = new THREE.Group(); crane.position.set(GR.x, 0, GR.z); crane.visible = ESC.grua !== null; scene.add(crane);
 box(2.6, .7, 2.6, std(0xB8B3AB), 0, .35, 0, crane);
-const MH = 24, MS = .9, sec = 1.2;
+const MH = GR.h, MS = .9, sec = 1.2;
 for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) beam(V(x * MS / 2, .7, z * MS / 2), V(x * MS / 2, MH, z * MS / 2), .05, CRY, crane);
 for (let y = .7; y < MH - .1; y += sec) {
   const y2 = Math.min(MH, y + sec), h = MS / 2;
@@ -648,7 +665,8 @@ const banner = new THREE.Mesh(banGeo, new THREE.MeshStandardMaterial({ map: banT
 beam(V(-2.0, -.1, 0), V(-5.4, 0, 0), .012, cableM, plane); cyl(.03, .03, 1.6, std(0x2A2C30), -5.4, 0, 0, plane, 6);
 
 // ---------- Recorrido del dron (suave, sin vibración) ----------
-const C = new THREE.Vector3(0, 0, -1.6);
+const C = new THREE.Vector3(...(ESC.C || [0, 0, -1.6]));
+const CAM = { R: 18, minY: 7.2, finalR: 38, finalY: 15, finalLook: 12, calle: [2.4, 1.75, 20.7], calleLook: [-3.2, 2.1, 7.5], calleV: [1.2, 2.6, 21.5], calleLookV: [-6, 3.2, 8], ...(ESC.cam || {}) };
 const P0 = .1, P1 = .8, TH0 = .45, TURNS = 1.0;
 const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 const theta = p => TH0 + ease(Math.min(1, Math.max(0, (p - .05) / (.85 - .05)))) * TURNS * Math.PI * 2;
@@ -657,20 +675,18 @@ const topAt = p => baseY(0) + buildAt(p) * FH;
 const tmp = new THREE.Vector3();
 function pose(p, pos, look) {
   const th = theta(p), topY = topAt(p);
-  const R = 18 + 2.2 * Math.sin(p * Math.PI * 2 - .4);
-  pos.set(C.x + Math.sin(th) * R, Math.max(topY + 2.6, 7.2), C.z + Math.cos(th) * R);
+  const R = CAM.R + 2.2 * Math.sin(p * Math.PI * 2 - .4);
+  pos.set(C.x + Math.sin(th) * R, Math.max(topY + 2.6, CAM.minY), C.z + Math.cos(th) * R);
   look.set(C.x, Math.max(topY - 1.2, 2.6), C.z);
   const s = 1 - sm(.015, .12, p);                                    // entrada a nivel de calle
-  const por = camera.aspect < 1; pos.lerp(por ? tmp.set(1.2, 2.6, 21.5) : tmp.set(2.4, 1.75, 20.7), s); look.lerp(por ? tmp.set(-6, 3.2, 8) : tmp.set(-3.2, 2.1, 7.5), s);
+  const por = camera.aspect < 1; pos.lerp(tmp.set(...(por ? CAM.calleV : CAM.calle)), s); look.lerp(tmp.set(...(por ? CAM.calleLookV : CAM.calleLook)), s);
   const o = sm(.8, .9, p);                                           // toma final abierta
-  pos.lerp(tmp.set(C.x + Math.sin(th) * 38, 15, C.z + Math.cos(th) * 38), o); look.lerp(tmp.set(C.x, 12, C.z), o);
+  pos.lerp(tmp.set(C.x + Math.sin(th) * CAM.finalR, CAM.finalY, C.z + Math.cos(th) * CAM.finalR), o); look.lerp(tmp.set(C.x, CAM.finalLook, C.z), o);
 }
 
 // ---------- Datos que cruzan la escena ----------
-const DATA = [
-  { id: 'leads', p: .2, depth: 9, y: .02, dir: 1 }, { id: 'citas', p: .3, depth: 30, y: .24, dir: -1 }, { id: 'visitas', p: .4, depth: 9, y: .02, dir: 1 },
-  { id: 'ventas', p: .5, depth: 30, y: .24, dir: -1 }, { id: 'roi', p: .6, depth: 9, y: .02, dir: 1 }, { id: 'alcance', p: .7, depth: 30, y: .24, dir: -1 },
-];
+// tantas cifras como haya en datos.json (máx. 8), repartidas entre p = .2 y p = .7
+const DATA = CLIENTE.metricas.slice(0, 8).map((m, i, a) => ({ id: m.id, p: a.length > 1 ? .2 + i * .5 / (a.length - 1) : .45, depth: i % 2 ? 30 : 9, y: i % 2 ? .24 : .02, dir: i % 2 ? -1 : 1 }));
 const W2 = .052;   // medio ancho de la ventana de vida en scroll
 const numMat = new THREE.MeshBasicMaterial({ color: 0xAD2455, toneMapped: false, side: THREE.DoubleSide });
 function cardTex(m) {
@@ -716,12 +732,11 @@ function placeItem(it, p) {
 
 // ---------- Interfaz ----------
 const capEl = document.getElementById('cap'), capK = document.getElementById('capK'), capT = document.getElementById('capT'), capD = document.getElementById('capD');
+const TJ = CLIENTE.tarjetas, tj = (k, p) => TJ[k] ? [[p, TJ[k].capitulo, TJ[k].titulo, TJ[k].texto]] : [];
 const story = [
-  [0, 'Entrada', 'Bienvenido a tu 2026', 'Empezamos en la obra de ' + CLIENTE.nombre + '. Desliza para levantar la torre.'],
-  [.1, 'Podio', 'Cada nivel, un mes de trabajo juntos', 'Estrategia, creatividad, operación y ventas en una misma dirección.'],
+  ...tj('entrada', 0), ...tj('inicio', .1),
   ...DATA.map(d => [d.p - W2 * .8, M[d.id].label, fmt(M[d.id]) + ' · ' + M[d.id].label, M[d.id].frase.join('') + '.']),
-  [.8, 'Azotea', 'Tu torre 2026, terminada', 'Resultados reales sobre cimientos sólidos.'],
-  [.88, 'Cierre', '¡Gracias por construir con nosotros!', 'Nos vemos en 2027 para el siguiente proyecto.'],
+  ...tj('final', .8), ...tj('cierre', .88),
 ];
 const rail = document.getElementById('rail');
 const railEls = story.map(s => { const e = document.createElement('div'); e.innerHTML = '<span></span>'; e.firstChild.textContent = s[1]; rail.appendChild(e); return e; });
@@ -747,7 +762,7 @@ const SCENE_SFX = [
   [.8, (S, at) => S.pad(CHORD, at, 5, .03)],
   [.99, (S, at) => { S.pad(CHORD.map(f => f * 2), at, 6, .03); S.chime(NOTE.F5, at + .2, .1); S.chime(NOTE.C6, at + .55, .08); S.chime(NOTE.F6, at + .95, .06); }],
 ];
-const FLY0 = .84, FLY1 = .985;
+const FLY0 = .84, FLY1 = .985, AV = { y: 18.2, yV: 21.5, ...(ESC.avion || {}) };
 const flyAt = p => sm(FLY0, FLY1, p);
 const propLevel = f => (f > 0 && f < 1 ? Math.sin(Math.PI * f) : 0) * .045;
 
@@ -758,8 +773,8 @@ const prog = document.getElementById('prog'), lvl = document.getElementById('lvl
 function step(dt, t) {
   const fov = camera.aspect < 1 ? 52 : 40; if (fov !== lastFov) { camera.fov = lastFov = fov; camera.updateProjectionMatrix(); }
   const build = buildAt(pS);
-  lv.forEach((g, i) => { const k = Math.min(1, Math.max(0, build - i)); g.visible = k > 0; const e = 1 - Math.pow(1 - k, 3); g.scale.set(1, Math.max(.001, e), 1); g.position.y = baseY(i) + (1 - e) * .35; });
-  slew.rotation.y = -.6 + Math.sin(t * .12) * .55; trolley.position.x = -8 + Math.sin(t * .2) * 3.5;
+  lv.forEach((g, i) => { const k = Math.min(1, Math.max(0, build - i)); g.visible = k > 0; if (ESC.revelar) { ESC.revelar(g, i, k, t); return; } const e = 1 - Math.pow(1 - k, 3); g.scale.set(1, Math.max(.001, e), 1); g.position.y = baseY(i) + (1 - e) * .35; });
+  if (crane.visible) { slew.rotation.y = -.6 + Math.sin(t * .12) * .55; } trolley.position.x = -8 + Math.sin(t * .2) * 3.5;
   const drop = 6 + Math.sin(t * .25) * 3; hookG.position.y = -drop; [cab1, cab2].forEach(c => { c.scale.y = drop; c.position.y = -drop / 2; });
   movers.forEach(m => { const x = ((t * 5 * m.dir + m.off) % 90 + 90) % 90 - 45; m.c.position.set(x, 0, m.z); });
   pose(pS, tPos, tLook);
@@ -781,7 +796,7 @@ function step(dt, t) {
     const por = camera.aspect < 1, u = 2 * fly - 1;
     // en vertical vuela más lejos y más lento al centro, para que la banderola entre completa en el cuadro
     const s = por ? 8.2 + (.4 * u + .6 * u * u * u) * 30 : lerp(-22, 30, fly), dep = por ? 4 : 12;
-    plane.position.set(C.x + rx * s - fx * dep, (por ? 21.5 : 18.2) + Math.sin(t * 1.2) * .15, C.z + rz * s - fz * dep);
+    plane.position.set(C.x + rx * s - fx * dep, (por ? AV.yV : AV.y) + Math.sin(t * 1.2) * .15, C.z + rz * s - fz * dep);
     plane.rotation.set(0, th, Math.sin(t * .9) * .03);
   }
   prop.rotation.x = t * 50;
@@ -798,7 +813,7 @@ function step(dt, t) {
     endEl.classList.toggle('on', pS > .988);
     capEl.style.opacity = pS > .988 ? 0 : '';
   }
-  lvl.innerHTML = build < .5 ? 'Planta baja' : build >= NL - .02 ? '<b>Obra terminada</b>' : 'Nivel <b>' + Math.ceil(build) + '</b> de ' + NL;
+  lvl.innerHTML = ESC.etiqueta ? ESC.etiqueta(build) : build < .5 ? 'Planta baja' : build >= NL - .02 ? '<b>Obra terminada</b>' : 'Nivel <b>' + Math.ceil(build) + '</b> de ' + NL;
   prog.style.width = (pS * 100) + '%';
   renderer.render(scene, camera);
 }

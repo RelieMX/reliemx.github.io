@@ -6,7 +6,7 @@ const SCENE_SFX = [
   [.8, (S, at) => S.pad(CHORD, at, 5, .03)],
   [.99, (S, at) => { S.pad(CHORD.map(f => f * 2), at, 6, .03); S.chime(NOTE.F5, at + .2, .1); S.chime(NOTE.C6, at + .55, .08); S.chime(NOTE.F6, at + .95, .06); }],
 ];
-const FLY0 = .84, FLY1 = .985;
+const FLY0 = .84, FLY1 = .985, AV = { y: 18.2, yV: 21.5, ...(ESC.avion || {}) };
 const flyAt = p => sm(FLY0, FLY1, p);
 const propLevel = f => (f > 0 && f < 1 ? Math.sin(Math.PI * f) : 0) * .045;
 
@@ -17,8 +17,8 @@ const prog = document.getElementById('prog'), lvl = document.getElementById('lvl
 function step(dt, t) {
   const fov = camera.aspect < 1 ? 52 : 40; if (fov !== lastFov) { camera.fov = lastFov = fov; camera.updateProjectionMatrix(); }
   const build = buildAt(pS);
-  lv.forEach((g, i) => { const k = Math.min(1, Math.max(0, build - i)); g.visible = k > 0; const e = 1 - Math.pow(1 - k, 3); g.scale.set(1, Math.max(.001, e), 1); g.position.y = baseY(i) + (1 - e) * .35; });
-  slew.rotation.y = -.6 + Math.sin(t * .12) * .55; trolley.position.x = -8 + Math.sin(t * .2) * 3.5;
+  lv.forEach((g, i) => { const k = Math.min(1, Math.max(0, build - i)); g.visible = k > 0; if (ESC.revelar) { ESC.revelar(g, i, k, t); return; } const e = 1 - Math.pow(1 - k, 3); g.scale.set(1, Math.max(.001, e), 1); g.position.y = baseY(i) + (1 - e) * .35; });
+  if (crane.visible) { slew.rotation.y = -.6 + Math.sin(t * .12) * .55; } trolley.position.x = -8 + Math.sin(t * .2) * 3.5;
   const drop = 6 + Math.sin(t * .25) * 3; hookG.position.y = -drop; [cab1, cab2].forEach(c => { c.scale.y = drop; c.position.y = -drop / 2; });
   movers.forEach(m => { const x = ((t * 5 * m.dir + m.off) % 90 + 90) % 90 - 45; m.c.position.set(x, 0, m.z); });
   pose(pS, tPos, tLook);
@@ -40,7 +40,7 @@ function step(dt, t) {
     const por = camera.aspect < 1, u = 2 * fly - 1;
     // en vertical vuela más lejos y más lento al centro, para que la banderola entre completa en el cuadro
     const s = por ? 8.2 + (.4 * u + .6 * u * u * u) * 30 : lerp(-22, 30, fly), dep = por ? 4 : 12;
-    plane.position.set(C.x + rx * s - fx * dep, (por ? 21.5 : 18.2) + Math.sin(t * 1.2) * .15, C.z + rz * s - fz * dep);
+    plane.position.set(C.x + rx * s - fx * dep, (por ? AV.yV : AV.y) + Math.sin(t * 1.2) * .15, C.z + rz * s - fz * dep);
     plane.rotation.set(0, th, Math.sin(t * .9) * .03);
   }
   prop.rotation.x = t * 50;
@@ -57,7 +57,7 @@ function step(dt, t) {
     endEl.classList.toggle('on', pS > .988);
     capEl.style.opacity = pS > .988 ? 0 : '';
   }
-  lvl.innerHTML = build < .5 ? 'Planta baja' : build >= NL - .02 ? '<b>Obra terminada</b>' : 'Nivel <b>' + Math.ceil(build) + '</b> de ' + NL;
+  lvl.innerHTML = ESC.etiqueta ? ESC.etiqueta(build) : build < .5 ? 'Planta baja' : build >= NL - .02 ? '<b>Obra terminada</b>' : 'Nivel <b>' + Math.ceil(build) + '</b> de ' + NL;
   prog.style.width = (pS * 100) + '%';
   renderer.render(scene, camera);
 }

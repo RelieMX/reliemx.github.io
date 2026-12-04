@@ -3,3 +3,8 @@ voz/
 __pycache__/
 *.mp4
 .env
+site/*/lib/
+site/*/fonts/
+site/*/hat.png
+site/*/logo-ink.png
+site/*/logo-white.png

@@ -11,23 +11,23 @@ const ESC = { C: [0, 0, -1.9], grua: { x: 6.2, z: -6.6, color: 0x688A9A, h: 17 }
 
 // ---------- Texturas propias ----------
 T.mcFront = mk((g, w, h) => {
-  const gr = g.createLinearGradient(0, 0, 0, h * .46); gr.addColorStop(0, '#EEF3F6'); gr.addColorStop(1, '#B9CCD8'); g.fillStyle = gr; g.fillRect(0, 0, w, h * .46);
+  const gr = g.createLinearGradient(0, 0, 0, h * .46); gr.addColorStop(0, '#E6EEF4'); gr.addColorStop(1, '#9DB6C8'); g.fillStyle = gr; g.fillRect(0, 0, w, h * .46);
   g.fillStyle = 'rgba(255,248,230,.55)'; for (let x = 8; x < w; x += 42) g.fillRect(x, 4, 22, 5);
   g.fillStyle = 'rgba(70,80,90,.5)'; for (let x = 0; x < w; x += w / 3) g.fillRect(x, 0, 2, h * .46);
   noise(g, w, h * .3, '#3E4248', .05); g.translate(0, h * .46); noise(g, w, h * .3, '#3E4248', .05); g.translate(0, -h * .46);
-  g.fillStyle = '#3E4248'; g.fillRect(0, h * .46, w, h * .27); g.fillStyle = '#A9ADB1'; g.fillRect(0, h * .73, w, h * .27);
+  g.fillStyle = '#4A4F56'; g.fillRect(0, h * .46, w, h * .27); g.fillStyle = '#C2C5C8'; g.fillRect(0, h * .73, w, h * .27);
   g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, h * .46, w, 3); g.fillRect(0, h * .73, w, 2);
 });
-T.mcFins = mk((g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#D7E2EA'); gr.addColorStop(1, '#8FA6B8'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#B4B8BC'; for (let x = 0; x < w; x += w / 6) g.fillRect(x, 0, w / 22, h); g.fillStyle = 'rgba(60,64,70,.6)'; g.fillRect(0, h * .9, w, h * .1); });
+T.mcFins = mk((g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#B4C7D5'); gr.addColorStop(1, '#5F7C93'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#B4B8BC'; for (let x = 0; x < w; x += w / 6) g.fillRect(x, 0, w / 22, h); g.fillStyle = 'rgba(60,64,70,.6)'; g.fillRect(0, h * .9, w, h * .1); });
 Object.assign(UNIT, { mcFront: 1.4, mcFins: .9 });
-const finM = std(0xB4B8BC, { metalness: .5, roughness: .35 }), stoneD = std(0x3E4248), stoneL = std(0xA9ADB1), mcF = w => fm('mcFront', w), mcFi = w => fm('mcFins', w);
+const finM = std(0xC9CCCF, { metalness: .5, roughness: .35 }), stoneD = std(0x55595F), stoneL = std(0xA9ADB1), mcF = w => fm('mcFront', w), mcFi = w => fm('mcFins', w);
 
 // ---------- La torre, nivel por nivel ----------
 const NL = 17, FH = .68, Y0 = .14;
 const baseY = L => Y0 + L * FH;
 const tower = new THREE.Group(); scene.add(tower);
 const lv = [...Array(NL)].map((_, L) => { const g = new THREE.Group(); g.position.y = baseY(L); tower.add(g); return g; });
-const X0 = -3.4, X1 = 3.4, Z0 = -4.8, Z1 = 1.0, K = .8;   // planta y ancho de la bahía de esquina
+const X0 = -2.8, X1 = 2.8, Z0 = -4.3, Z1 = .6, K = .7;   // planta y ancho de la bahía de esquina
 const CROWN = NL - 2;    // N15–N16: corona de aletas
 for (let L = 0; L < NL; L++) {
   const g = lv[L];
@@ -46,8 +46,8 @@ for (let L = 0; L < NL; L++) {
     if (L === CROWN) vol(X0, X1, Z0, Z1, 0, .06, stoneD, g);
     vol(X0 + .5, X1 - .5, Z0 + .5, Z1 - .5, 0, FH, [mcFi(Z1 - Z0), mcFi(Z1 - Z0), concTop, under, mcFi(X1 - X0), mcFi(X1 - X0)], g);
     const fins = (ax, n, f) => { for (let i = 0; i <= n; i++) f(i / n); };
-    fins('x', 36, u => { box(.04, FH, .2, finM, X0 + u * (X1 - X0), FH / 2, Z1 - .1, g); box(.04, FH, .2, finM, X0 + u * (X1 - X0), FH / 2, Z0 + .1, g); });
-    fins('z', 30, u => { box(.2, FH, .04, finM, X0 + .1, FH / 2, Z0 + u * (Z1 - Z0), g); box(.2, FH, .04, finM, X1 - .1, FH / 2, Z0 + u * (Z1 - Z0), g); });
+    fins('x', 30, u => { box(.04, FH, .2, finM, X0 + u * (X1 - X0), FH / 2, Z1 - .1, g); box(.04, FH, .2, finM, X0 + u * (X1 - X0), FH / 2, Z0 + .1, g); });
+    fins('z', 24, u => { box(.2, FH, .04, finM, X0 + .1, FH / 2, Z0 + u * (Z1 - Z0), g); box(.2, FH, .04, finM, X1 - .1, FH / 2, Z0 + u * (Z1 - Z0), g); });
     if (L === NL - 1) {
       vol(X0, X1, Z0, Z1, FH, .06, stoneD, g);
       if (mcLogoW) { const lh = .95, lw = lh * mcLogoW.width / mcLogoW.height; const s = new THREE.Mesh(new THREE.PlaneGeometry(lw, lh), new THREE.MeshBasicMaterial({ map: tex(mcLogoW), transparent: true, toneMapped: false })); s.position.set(X0 + .35 + lw / 2, FH * .05, Z1 + .02); g.add(s); }

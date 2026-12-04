@@ -521,7 +521,7 @@ const NL = 13, FH = .56, Y0 = .14;
 const baseY = L => Y0 + L * FH;
 const tower = new THREE.Group(); scene.add(tower);
 const lv = [...Array(NL)].map((_, L) => { const g = new THREE.Group(); g.position.y = baseY(L); tower.add(g); return g; });
-const LOTE = [-3.0, 2.8, -7.2, 2.8], F = [-2.2, 2.4, -1.4, 2.0], B = [-3.0, .8, -6.6, -2.6];
+const LOTE = [-3.9, 2.8, -7.2, 2.8], F = [-.9, 2.3, -1.6, 2.0], B = [-3.7, -.3, -6.6, -2.2];
 const TOP = NL - 1;   // N0 planta baja (los niveles de estacionamiento son sótano, no se ven); N0–N11 torres; N12 azotea
 function fachada(g, [x0, x1, z0, z1]) {   // frente con balcones: fondo remetido + losa corrida + panel a dos aguas + medias columnas
   const W = x1 - x0, cx = (x0 + x1) / 2, inset = .45;

@@ -20,7 +20,7 @@ T.xzSide = mk((g, w, h) => {   // costado: columnas de ventanas verticales con b
 });
 T.xzShop = mk((g, w, h) => { g.fillStyle = '#2A2B2E'; g.fillRect(0, 0, w, h); glass(g, w * .05, h * .35, w * .9, h * .62, true); g.fillStyle = 'rgba(255,226,180,.35)'; g.fillRect(w * .08, h * .62, w * .84, h * .3); g.fillStyle = '#EDE6D6'; g.font = `500 ${h * .13}px Poppins`; g.textAlign = 'center'; g.fillText(['COFFEE', 'DECOR', 'ART-1'][Math.floor(Math.random() * 3)], w / 2, h * .24); });
 Object.assign(UNIT, { xzTile: 1.2, xzSlot: 100, xzSide: 1.1, xzShop: 1.5 });
-const slabW = std(0xF3F2EE, { roughness: .5 }), darkX = std(0x2B2D31), railX = std(0x1E1F22, { metalness: .4 }), roofX = std(0x9B9A96);
+const slabW = std(0xF3F2EE, { roughness: .5 }), darkX = std(0x2B2D31), railX = std(0x1E1F22, { metalness: .4 }), roofX = std(0x7A7975);
 const xzT = w => fm('xzTile', w), xzS = w => fm('xzSide', w);
 const slotM = new THREE.MeshStandardMaterial({ map: T.xzSlot, roughness: .3, metalness: .2 });
 
@@ -58,7 +58,7 @@ for (let L = 0; L < NL; L++) {
     if (L <= TOP_R) torreNivel(g, TR, 1);
     if (L <= TOP_L + 1) { const [x0, x1, z0, z1] = MID; vol(x0, x1, z0, z1, 0, FH, [xzT(z1 - z0), xzT(z1 - z0), roofX, under, xzT(x1 - x0), xzT(x1 - x0)], g); vol(x0, x1, z1 - .02, z1 + .02, 0, .04, slabW, g); }
   }
-  const remate = ([x0, x1, z0, z1]) => { vol(x0 - .06, x1 + .06, z0 - .06, z1 + .06, FH, .14, slabW, g); vol(x0 + .6, x1 - .6, z0 + 1, z0 + 2.4, FH + .14, .5, roofX, g); };
+  const remate = ([x0, x1, z0, z1]) => { vol(x0 - .05, x1 + .05, z0 - .05, z1 + .05, FH, .06, slabW, g); vol(x0 + .04, x1 - .04, z0 + .04, z1 - .04, FH + .06, .1, roofX, g); };
   if (L === TOP_L) remate(TL);
   if (L === TOP_R) remate(TR);
 }

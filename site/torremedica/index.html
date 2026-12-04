@@ -494,8 +494,8 @@ for (let i = 0; i < 70; i++) {
 // núcleo ciego con ranuras y helipuerto en la azotea. Marca: azul #004066, crema #F1EDEA, logo de partículas.
 const TM = { azul: '#004066', azul2: '#1B3664', crema: '#F1EDEA', oscuro: '#222327' };
 const [tmBlanco] = await Promise.all(['logo-tm-blanco.png'].map(loadImg));
-const ESC = { C: [0.3, 0, -1.6], grua: { x: 7.4, z: -5.8, color: 0x1F4E79, h: 14.5 }, avion: { y: 11.4, yV: 14 },
-  cam: { R: 17, minY: 5.4, finalR: 30, finalY: 10.5, finalLook: 5.2 } };
+const ESC = { C: [0.2, 0, -1.2], grua: { x: 6.4, z: -5.6, color: 0x1F4E79, h: 14.5 }, avion: { y: 11.6, yV: 14 },
+  cam: { R: 15, minY: 5.4, finalR: 26, finalY: 10, finalLook: 5 } };
 
 // ---------- Texturas propias ----------
 T.tmGlass = mk((g, w, h) => {   // muro cortina: vidrio azul grisáceo, parteluces finos y antepecho negro
@@ -518,13 +518,13 @@ const tmG = w => fm('tmGlass', w), tmD = w => fm('tmDark', w);
 // ---------- La torre, nivel por nivel ----------
 const NL = 15, FH = .56, Y0 = .14;
 const baseY = L => Y0 + L * FH;
-const tower = new THREE.Group(); scene.add(tower);
+const tower = new THREE.Group(); tower.scale.set(.74, 1, .74); scene.add(tower);   // proporción esbelta de los renders
 const lv = [...Array(NL)].map((_, L) => { const g = new THREE.Group(); g.position.y = baseY(L); tower.add(g); return g; });
 const POD = [-4.8, 5.4, -5.6, 2.6];      // podio (x0, x1, z0, z1)
 const LOW = [-4.2, 5.0, -4.9, 1.9];      // bloque inferior de vidrio (N3–N7)
 const UP = [-3.6, 3.0, -5.2, 1.4];       // bloque superior (N8–N13)
 const WING = [3.0, 4.7, -4.7, .8];       // ala derecha del bloque superior (N8–N12)
-const CORE = [-5.1, -4.2, -4.2, -.6];    // núcleo ciego
+const CORE = [-5.25, -4.25, -5.4, 1.6];  // núcleo ciego: todo el costado izquierdo
 const glassBox = ([x0, x1, z0, z1], g) => vol(x0, x1, z0, z1, 0, FH, [tmG(z1 - z0), tmG(z1 - z0), concTop, under, tmG(x1 - x0), tmG(x1 - x0)], g);
 const slab = ([x0, x1, z0, z1], g, y = 0) => vol(x0 - .06, x1 + .06, z0 - .06, z1 + .06, y, .05, darkM, g);
 const planter = (g, x0, x1, z0, z1, y = 0) => { vol(x0, x1, z0, z1, y, .22, planterM, g); const n = Math.max(2, Math.round(Math.max(x1 - x0, z1 - z0) / .35)); for (let i = 0; i < n; i++) { const u = (i + .5) / n; bush(g, x0 + (x1 - x0) * (x1 - x0 > z1 - z0 ? u : .5), y + .3, z0 + (z1 - z0) * (x1 - x0 > z1 - z0 ? .5 : u), .14 + rng() * .06); } };
@@ -532,7 +532,7 @@ const aleta = (g, x, z, w = .38, d = .45) => vol(x - w / 2, x + w / 2, z - d / 2
 
 for (let L = 0; L < NL; L++) {
   const g = lv[L];
-  if (L < NL - 1) { const [x0, x1, z0, z1] = CORE; vol(x0, x1, z0, z1, 0, FH, [tmD(z1 - z0), fm('tmCore', z1 - z0), concTop, under, fm('tmCore', x1 - x0), tmD(x1 - x0)], g); }
+  { const [x0, x1, z0, z1] = CORE; vol(x0, x1, z0, z1, 0, L === NL - 1 ? FH + .6 : FH, [tmD(z1 - z0), fm('tmCore', z1 - z0), concTop, under, fm('tmCore', x1 - x0), tmD(x1 - x0)], g); }
   if (L === 0) {   // planta baja: pilotes, lobby de vidrio y basamento de piedra con acceso al estacionamiento
     for (const x of [-2.6, -.2, 2.2, 4.6]) for (const z of [-4.9, 1.9]) cyl(.13, .13, FH, darkM, x, FH / 2, z, g, 14);
     vol(-2.4, 4.0, -4.2, 1.2, 0, FH, [fm('store', 5.4), fm('store', 5.4), concTop, under, fm('store', 6.4), fm('store', 6.4)], g);

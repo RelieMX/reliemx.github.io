@@ -13,16 +13,16 @@ scene.fog = new THREE.Fog(0xDDE8E4, 55, 150);
 
 // ---------- Texturas propias ----------
 T.paStone = mk((g, w, h) => { noise(g, w, h, '#6C6862', .1); for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '40,38,36' : '150,146,138'},.35)`; g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, 8 + Math.random() * 14, 6 + Math.random() * 9, Math.random() * 3, 0, 7); g.fill(); } });
-T.paBeige = mk((g, w, h) => { noise(g, w, h, '#CFC2A8', .04); g.fillStyle = 'rgba(120,100,70,.12)'; for (let y = 0; y < h; y += 32) g.fillRect(0, y, w, 2); for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 2, h); });
+T.paBeige = mk((g, w, h) => { noise(g, w, h, '#D8D1C4', .04); g.fillStyle = 'rgba(120,100,70,.12)'; for (let y = 0; y < h; y += 32) g.fillRect(0, y, w, 2); for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 2, h); });
 T.paWood = mk((g, w, h) => { noise(g, w, h, '#9A6B45', .08); g.fillStyle = 'rgba(50,28,14,.35)'; for (let x = 0; x < w; x += 11) g.fillRect(x, 0, 2, h); });
 T.paCobble = mk((g, w, h) => { g.fillStyle = '#58585C'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 16) for (let x = (y / 16 % 2) * 12; x < w; x += 24) { g.fillStyle = `hsl(220,4%,${30 + Math.random() * 10}%)`; g.fillRect(x + 1, y + 1, 22, 14); } });
 Object.assign(UNIT, { paStone: 1.2, paBeige: 1.2, paWood: .8, paCobble: 2 });
-const stoneM = w => fm('paStone', w), beigeM = std(0xCFC2A8, { map: T.paBeige }), charM = std(0x3D3E41, { roughness: .7 }), woodM = std(0xffffff, { map: T.paWood }),
+const stoneM = w => fm('paStone', w), beigeM = std(0xDCD5C8, { map: T.paBeige }), charM = std(0x3D3E41, { roughness: .7 }), woodM = std(0xffffff, { map: T.paWood }),
   blackM = std(0x1E1F21, { metalness: .4, roughness: .5 }), glassH = std(0x2F3E4C, { roughness: .1, metalness: .5 }), poolM = std(0x3BA7D9, { roughness: .1, metalness: .1 }),
   lawnA = std(0x5E9B45), lawnB = std(0x4E8B3B), lineM = std(0xF2F2EE), deckM = std(0xB08A62);
 
 // ---------- Suelo de campo, calle principal y vegetación ----------
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), std(0x6E9A4E)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), std(0x587F3E)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 box(500, .03, 7, asphalt, 0, .015, 10.2);                                                     // calle principal (eje x)
 for (let i = -40; i <= 40; i++) box(1.5, .035, .14, white, i * 3, .03, 10.2);
 box(500, .16, 2, walk, 0, .08, 5.9); box(500, .16, 2, walk, 0, .08, 14.5); box(500, .18, .12, curb, 0, .09, 6.85); box(500, .18, .12, curb, 0, .09, 13.6);
@@ -37,11 +37,11 @@ function palm(x, z, h = 3.2, p = scene) {
   return g;
 }
 // vegetación densa alrededor (campo), sin edificios
-for (let i = 0; i < 240; i++) {
-  const a = rng() * Math.PI * 2, r = 22 + rng() * 60, x = Math.sin(a) * r * 1.1, z = Math.cos(a) * r - 10;
+for (let i = 0; i < 520; i++) {
+  const a = rng() * Math.PI * 2, r = 13 + rng() * 64, x = Math.sin(a) * r * 1.1, z = Math.cos(a) * r - 10;
   if (z > 4 && z < 16) continue;                                                                // deja libre la calle
   if (Math.abs(x) < 12.5 && z < 6 && z > -28.5) continue;                                         // dentro de la privada
-  rng() < .3 ? palm(x, z, 3 + rng() * 2) : tree2(x, z, 1.2 + rng() * .9);
+  rng() < .22 ? palm(x, z, 3 + rng() * 2) : tree2(x, z, 1.3 + rng() * 1.1);
 }
 for (let x = -40; x <= 40; x += 3.2) if (Math.abs(x) > 2) tree2(x + rng(), 17 + rng() * 2.5, 1.2 + rng() * .5);   // frente de la calle
 
@@ -69,7 +69,7 @@ const ROWS = [[4.6, -1.9], [-2.1, -8.5], [-10.5, -14.7], [-14.9, -19.0], [-21.0,
 const lots = [];
 ROWS.forEach(([z0, z1], r) => COLS.forEach(([x0, x1], c) => {
   const m = (r + c) % 2 ? lawnA : lawnB; vol(x0, x1, z1, z0, 0, .03, m, scene);
-  for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) box(.08, .25, .08, lineM, x, .12, z);
+  for (const [a, b, c, d] of [[x0, x1, z0 - .03, z0], [x0, x1, z1, z1 + .03], [x0, x0 + .03, z1, z0], [x1 - .03, x1, z1, z0]]) vol(a, b, c, d, .03, .012, lineM, scene);   // contorno blanco del lote
   lots.push({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: x1 - x0, d: z0 - z1, r, c });
 }));
 const lotes = lots;   // 5 filas × 4 columnas = 20 terrenos

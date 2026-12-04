@@ -19,7 +19,12 @@ T.lzBalc = mk((g, w, h) => {   // fondo de balcón: ventanal con luz cálida y b
 T.lzGable = mk((g, w, h) => { noise(g, w, h, '#D9A592', .05); g.fillStyle = 'rgba(120,60,45,.25)'; g.beginPath(); g.moveTo(w * .2, h); g.lineTo(w * .2, h * .3); g.lineTo(w * .5, h * .08); g.lineTo(w * .8, h * .3); g.lineTo(w * .8, h); g.closePath(); g.lineWidth = 6; g.strokeStyle = 'rgba(120,60,45,.35)'; g.stroke(); });
 T.lzPark = mk((g, w, h) => { noise(g, w, h, '#A6A6A2', .05); g.fillStyle = '#3A3B3D'; g.fillRect(w * .08, h * .18, w * .38, h * .66); g.fillRect(w * .54, h * .18, w * .38, h * .66); g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(0, h - 3, w, 3); });
 T.lzSlat = mk((g, w, h) => { noise(g, w, h, LZ.terra, .04); g.fillStyle = 'rgba(90,45,32,.45)'; for (let x = 0; x < w; x += 14) g.fillRect(x, 0, 5, h); });
-Object.assign(UNIT, { lzWall: 2, lzSide: 1.1, lzBalc: 1.5, lzGable: 100, lzPark: 1.6, lzSlat: 1.2 });
+T.lzGate = mk((g, w, h) => {   // muro a la calle: celosía vertical a la izquierda, paneles lisos a la derecha
+  noise(g, w, h, LZ.terra, .04); g.fillStyle = 'rgba(70,32,22,.5)'; for (let x = 6; x < w * .38; x += 9) g.fillRect(x, h * .08, 4, h * .92);
+  g.fillStyle = 'rgba(70,32,22,.22)'; for (let x = w * .42; x < w; x += w * .1) g.fillRect(x, 0, 2, h);
+});
+T.lzPanel = mk((g, w, h) => { noise(g, w, h, LZ.terra, .04); g.fillStyle = 'rgba(70,32,22,.2)'; for (let x = 0; x < w; x += w / 6) g.fillRect(x, 0, 2, h); });
+Object.assign(UNIT, { lzGate: 6, lzPanel: 1.6, lzWall: 2, lzSide: 1.1, lzBalc: 1.5, lzGable: 100, lzPark: 1.6, lzSlat: 1.2 });
 const terraM = std(0xC47862), terraD = std(0xB46A55), concM = std(0xA9A9A5), lzW = w => fm('lzWall', w), lzS = w => fm('lzSide', w);
 const gableM = new THREE.MeshStandardMaterial({ map: T.lzGable, roughness: .85 });
 
@@ -43,8 +48,9 @@ for (let L = 0; L < NL; L++) {
   const g = lv[L];
   if (L < PB) {   // podio de estacionamiento
     const [x0, x1, z0, z1] = POD;
-    vol(x0, x1, z0, z1, 0, FH, [fm('lzPark', z1 - z0), fm('lzPark', z1 - z0), concM, under, L === 0 ? fm('lzSlat', x1 - x0) : fm('lzPark', x1 - x0), fm('lzPark', x1 - x0)], g);
-    if (L === 0) for (let i = 0; i < 6; i++) bush(g, x0 + .4 + i * .95, .2, z1 + .2, .2);
+    vol(x0, x1, z0, z1, 0, FH, [fm('lzPark', z1 - z0), fm('lzPark', z1 - z0), concM, under, L === 0 ? fm('lzGate', x1 - x0) : fm('lzPanel', x1 - x0), fm('lzPark', x1 - x0)], g);
+    if (L === 0) for (let i = 0; i < 6; i++) bush(g, x0 + .4 + i * .95, .2, z1 + .25, .22 + rng() * .08);
+    if (L === PB - 1) for (let i = 0; i < 10; i++) bush(g, x0 + .3 + i * .58, FH - .1 - rng() * .25, z1 + .08, .16 + rng() * .08);   // plantas colgantes sobre el muro
   }
   if (L === PB) {   // terraza del podio: jardín, pérgola y barda terracota
     const [x0, x1, z0, z1] = POD;

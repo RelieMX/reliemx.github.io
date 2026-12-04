@@ -21,47 +21,54 @@ T.taBalc = mk((g, w, h) => {   // bloque gris topo: ventanal, contraventana caf�
   g.fillStyle = '#5A4A40'; g.fillRect(w * .53, h * .14, w * .12, h * .76); glass(g, w * .68, h * .14, w * .22, h * .76, true);
   g.fillStyle = '#2E2B29'; g.fillRect(w * .15, h * .58, w * .8, 3); for (let x = w * .16; x < w * .95; x += 9) g.fillRect(x, h * .58, 1.5, h * .36);
 });
-T.taTower = mk((g, w, h) => { brick(g, w, h, '#6A4538'); g.fillStyle = '#3A2B26'; g.fillRect(w * .3, h * .25, w * .14, h * .5); g.fillRect(w * .62, h * .25, w * .14, h * .5); });
-Object.assign(UNIT, { taArch: 1.5, taPar: 1.6, taBalc: 1.5, taTower: 1.3 });
-const taupeM = std(0x8A8175), brickM = std(0x9A4A36), corniceM = std(0xB98A78), towerM = std(0x6A4538), taB = w => fm('taBalc', w);
+T.taBand = mk((g, w, h) => {   // nivel de ventanas horizontales
+  noise(g, w, h, '#8A8175', .04); g.fillStyle = '#6E3A2C'; g.fillRect(0, 0, w * .07, h);
+  for (const x of [.16, .56]) { g.fillStyle = '#2E2B29'; g.fillRect(w * x, h * .3, w * .3, h * .26); glass(g, w * x + 4, h * .3 + 4, w * .3 - 8, h * .26 - 8, true); }
+});
+T.taBrick = mk((g, w, h) => brick(g, w, h, '#8C4A3A'));
+Object.assign(UNIT, { taArch: 1.5, taPar: 1.6, taBalc: 1.53, taBand: 1.53, taBrick: 1.2 });
+const taupeM = std(0x8A8175), brickM = std(0x9A4A36), corniceM = std(0xB98A78), pilM = std(0x7A3F30), slabT = std(0xCFC7BC), taB = w => fm('taBalc', w), taN = w => fm('taBand', w);
 
-// ---------- Edificio, nivel por nivel ----------
-const NL = 12, FH = .56, Y0 = .14;
+// ---------- Edificio, nivel por nivel (casi simétrico, según el render frontal) ----------
+const NL = 8, FH = .56, Y0 = .14;
 const baseY = L => Y0 + L * FH;
 const tower = new THREE.Group(); scene.add(tower);
 const lv = [...Array(NL)].map((_, L) => { const g = new THREE.Group(); g.position.y = baseY(L); tower.add(g); return g; });
-const FAC = [-6.2, 6.2, 1.7, 2.2];       // fachada histórica
-const FRONT = [-4.8, 4.8, -1.4, 1.2];    // bloque gris al frente (N2–N5)
-const BACKW = [-4.8, -.4, -5.0, -1.4];   // ala gris de balcones al fondo (N2–N8)
-const TOW = [-.4, 4.8, -5.4, -1.4];      // torre de ladrillo oscuro (N2–N11)
-const taupeBox = ([x0, x1, z0, z1], g, h = FH) => vol(x0, x1, z0, z1, 0, h, [taB(z1 - z0), taB(z1 - z0), concTop, under, taB(x1 - x0), taB(x1 - x0)], g);
-const pilastras = ([x0, x1, z0, z1], g) => { for (let x = x0; x <= x1 + .01; x += 1.6) box(.14, FH, .1, towerM, x, FH / 2, z1 + .05, g); vol(x0 - .04, x1 + .04, z0 - .04, z1 + .12, 0, .05, std(0xCFC7BC), g); };
+const FAC = [-6.2, 6.2, 1.7, 2.2];       // fachada histórica (arcos + pretil de ladrillo)
+const B = [-4.6, 4.6, -4.4, 1.2];        // bloque gris topo sobre la fachada (N2–N5)
+const TOP = [-3.9, 3.3, -4.0, -.6];      // volumen remetido de remate (N6)
+const CH = [3.55, 4.25, -3.2, -1.9];     // bloque angosto de ladrillo a la derecha (N5–N7), el único elemento asimétrico
+const caja = ([x0, x1, z0, z1], g, tx) => vol(x0, x1, z0, z1, 0, FH, [tx(z1 - z0), tx(z1 - z0), concTop, under, tx(x1 - x0), tx(x1 - x0)], g);
+const pilastras = ([x0, x1, z0, z1], g) => { for (let k = 0; k <= 6; k++) box(.16, FH, .12, pilM, x0 + k * (x1 - x0) / 6, FH / 2, z1 + .06, g); vol(x0 - .04, x1 + .04, z0 - .04, z1 + .14, 0, .05, slabT, g); };
 const pergola = (g, x0, x1, z0, z1, y) => { const w = std(0x3B3330); for (const x of [x0, x1]) for (const z of [z0, z1]) box(.06, .5, .06, w, x, y + .25, z, g); for (let x = x0; x <= x1; x += .14) box(.035, .04, z1 - z0, w, x, y + .5, (z0 + z1) / 2, g); };
 for (let L = 0; L < NL; L++) {
   const g = lv[L];
   if (L === 0) {   // planta baja: arquería histórica y patio comercial
     const [x0, x1, z0, z1] = FAC;
     vol(x0, x1, z0, z1, 0, FH, [brickM, brickM, concTop, under, fm('taArch', x1 - x0), brickM], g);
-    vol(x0, x1, -5.4, z0, 0, FH, std(0x8E877C), g);
+    vol(x0, x1, -4.8, z0, 0, FH, std(0x8E877C), g);
     for (let i = 0; i < 8; i++) { box(.35, .03, .35, std(0x3B3330), -4.6 + i * 1.3, .32, 2.6, g); bush(g, -5.2 + i * 1.5, .25, 2.9, .2); }
   }
-  if (L === 1) {   // pretil de ladrillo con cornisa
+  if (L === 1) {   // pretil de ladrillo con cornisa y enredaderas
     const [x0, x1, z0, z1] = FAC;
     vol(x0, x1, z0, z1, 0, FH, [brickM, brickM, concTop, under, fm('taPar', x1 - x0), brickM], g);
     vol(x0 - .05, x1 + .05, z0 - .05, z1 + .12, FH - .06, .08, corniceM, g);
-    vol(x0, x1, -5.4, z0, 0, FH * .9, std(0x8E877C), g);
-    for (let i = 0; i < 14; i++) bush(g, x0 + .5 + i * .9, FH + .06, z0 - .25, .14 + rng() * .08);   // enredadera sobre la fachada
+    vol(x0, x1, -4.8, z0, 0, FH * .9, std(0x8E877C), g);
+    for (let i = 0; i < 9; i++) bush(g, x0 + .7 + i * 1.35, FH + .02, z0 - .2, .12 + rng() * .08);
   }
-  if (L >= 2 && L <= 4) { taupeBox(FRONT, g); pilastras(FRONT, g); }
-  if (L === 5) {   // último nivel del frente, remetido, con terraza y pérgola
-    const [x0, x1, z0, z1] = FRONT; vol(x0, x1, z0, z1, 0, .06, std(0xCFC7BC), g);
-    taupeBox([x0 + .4, x1 - .4, z0, z1 - 1.1], g); pergola(g, -2.2, 2.6, z1 - 1, z1 - .1, 0);
-    vol(x0, x0 + 1.4, z1 - 1.1, z1 - .1, 0, FH, fm('store', 1), g); vol(x1 - 1.4, x1, z1 - 1.1, z1 - .1, 0, FH, fm('store', 1), g);
+  if (L === 2 || L === 3) { caja(B, g, taB); pilastras(B, g); }                  // dos niveles de balcones
+  if (L === 4) { caja(B, g, taN); pilastras(B, g); }                             // nivel de ventanas horizontales
+  if (L === 5) {   // terraza: cubos de vidrio en las esquinas, pérgola al centro, volumen gris detrás
+    const [x0, x1, z0, z1] = B; vol(x0, x1, z0, z1, 0, .06, slabT, g);
+    caja([x0, x1, z0, z1 - 1.5], g, taN);
+    for (const [a, b] of [[x0, x0 + 1.7], [x1 - 1.7, x1]]) { vol(a, b, z1 - 1.5, z1, .06, FH - .06, fm('store', b - a), g); vol(a - .03, b + .03, z1 - 1.53, z1 + .03, FH - .04, .05, std(0x8C8A86), g); }
+    pergola(g, x0 + 1.9, x1 - 1.9, z1 - 1.4, z1 - .1, .06); railRect(g, x0 + 1.7, x1 - 1.7, z1 - 1.5, z1, .06, .2, 's');
+    for (let i = 0; i < 4; i++) bush(g, -1.6 + i * 1.1, .2, z1 - .4, .14);
   }
-  if (L >= 2 && L <= 8) { taupeBox(BACKW, g); pilastras(BACKW, g); }
-  if (L === 9) { const [x0, x1, z0, z1] = BACKW; vol(x0, x1, z0, z1, 0, .06, std(0xCFC7BC), g); pergola(g, x0 + .4, x1 - .4, z0 + .4, z1 - .4, 0); }
-  if (L >= 2 && L <= 11) { const [x0, x1, z0, z1] = TOW; vol(x0, x1, z0, z1, 0, FH, [fm('taTower', z1 - z0), fm('taTower', z1 - z0), concTop, under, fm('taTower', x1 - x0), fm('taTower', x1 - x0)], g); if (L === 11) { vol(x0, x1, z0, z1, FH, .1, towerM, g); vol(x0 + .6, x0 + 1.8, z0 + .5, z0 + 1.5, FH + .1, .5, towerM, g); } }
+  if (L === 6) { const [x0, x1, z0, z1] = TOP; vol(B[0], B[1], B[2], B[3] - 1.5, 0, .06, slabT, g); caja(TOP, g, taN); vol(x0 - .05, x1 + .05, z0 - .05, z1 + .05, FH, .08, slabT, g); }
+  if (L >= 5 && L <= 7) { const [x0, x1, z0, z1] = CH; vol(x0, x1, z0, z1, 0, L === 7 ? FH + .55 : FH, fm('taBrick', Math.max(x1 - x0, z1 - z0)), g); }
 }
+
 ESC.etiqueta = b => b < .5 ? 'Planta baja' : b >= NL - .02 ? '<b>Obra terminada</b>' : b < 2 ? 'Fachada histórica' : 'Nivel <b>' + Math.ceil(b) + '</b> de ' + NL;
 
 // ---------- Marca a nivel de calle ----------

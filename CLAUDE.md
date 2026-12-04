@@ -1,36 +1,44 @@
-# Reliê · Resultados 2026 · Chapultepec 427
+# Reliê · Resultados 2026
 
-Experiencia web 3D (Three.js) y video vertical para presentar a los clientes de **Reliê** (agencia de marketing inmobiliario, relie.mx) los resultados de su año. Este primer caso es el desarrollo **Chapultepec 427**. Este archivo resume la conversación anterior para continuar el trabajo.
+Experiencias web 3D (Three.js) + video vertical para presentar a cada cliente de **Reliê** (agencia de marketing inmobiliario) los resultados de su año. Un recorrido de dron donde el edificio del cliente se construye nivel por nivel con el scroll y las cifras cruzan la escena.
 
-## Qué hay en esta carpeta
-- `site/`: lo que se publica en **https://reliemx.github.io/** (repo `RelieMX/reliemx.github.io`, organización de GitHub de Reliê; Pages por Actions desde `site/`). `site/index.html` es una portada neutra (sin lista de clientes) y cada proyecto vive en `site/<slug>/` → `reliemx.github.io/<slug>`. Slugs: chapultepec427, palmares, torremedica, xelozia, lazaro, medicacountry, tanhiamezquitan.
-- `site/chapultepec427/`: el sitio de Chapultepec 427 (estático: `index.html` + `lib/` + `fonts/` + logos). Probar en local con `python -m http.server 8000 -d site` y abrir http://localhost:8000/chapultepec427/.
-- `src/`: fuente editable. `template.html` + `_intro.js` (intro, sonido, gate) + `_loop.js` (recorrido, eventos sonoros, modo video) + `_tex.js` (texturas de fachada) + `_tower.js` (torre por niveles). **Edita aquí y ensambla con** `python tools/build.py` (regenera `site/chapultepec427/index.html`).
-- `tools/render.py`: render del video vertical 1080×1920 cuadro por cuadro con Playwright (`index.html?video=1`) + pista de audio offline.
-- `tools/voz_gemini.py`: locución con Gemini TTS (Google AI Studio) y mezcla con la pista. Guion incluido.
-- `tools/mkfont.mjs`: genera la tipografía 3D (typeface JSON) a partir de un .woff con opentype.js.
-- `tools/track_sin_voz.wav`: pista actual del video (efectos y ambiente, sin voz).
-- El video ya renderizado (`Relie_Resultados_2026_Chapultepec427_vertical.mp4`, 66 s) se entregó aparte en la conversación.
+Publicado en **https://reliemx.github.io/<slug>** (organización GitHub **RelieMX**, repo `RelieMX/reliemx.github.io`, cuenta admin FelipeVesgaRelie — **nunca** felipevesga2003-blip). Pages por GitHub Actions: el workflow ejecuta `python3 tools/build.py` y publica `site/`. Antes de hacer push: `gh auth status` → la cuenta activa debe ser FelipeVesgaRelie (`gh auth switch` si no). El repo viejo `FelipeVesgaRelie/relie-resultados-2026` solo redirige a /chapultepec427.
+
+| slug | proyecto | modelo |
+|---|---|---|
+| chapultepec427 | Chapultepec 427 | torre de 36 niveles (podio de celosía, bloque de concreto, fuste, voladizos de vidrio) |
+| torremedica | Torre Médica Acueducto | 15 niveles: podio oscuro sobre pilotes, muro cortina azul con antepechos negros, jardineras, helipuerto |
+| xelozia | Xelozía | dos torres de azulejo gris (16 y 19 niveles) con ranura de balcones, planta baja comercial |
+| lazaro | Lázaro (Vianza) | dos torres terracota sobre podio de estacionamiento, balcones con jardineras y panel a dos aguas |
+| medicacountry | Médica Country | torre de 17 niveles: franjas vidrio/piedra, esquinas con aletas, corona con logo |
+| tanhiamezquitan | Tanhia Mezquitan 635 | fachada histórica de ladrillo con arcos + bloque escalonado gris + torre de ladrillo oscuro |
+| palmares | Residencial Palmares | **sin ciudad**: privada de 20 lotes en campo; las casas (3 modelos reales) salen del suelo; lotes vacíos al azar |
+
+Renders de referencia: `Downloads\Renders\<proyecto>`. Branding: Drive `G:\.shortcut-targets-by-id\1smrczmkj7oAy68IJemLYyPZRDKooGSda\Reliê\<carpeta del proyecto>` (logos copiados a `site/<slug>/`).
+
+## Estructura
+- `site/<slug>/datos.json` — **los datos editables** (nombre, nombre para la voz, logo, cifras, textos de tarjetas). Se leen al cargar la página: para cambiar cifras basta editar este archivo y hacer push (no hace falta build). En las frases `{v}` = cifra formateada, `{proyecto}` = nombre. Formatos: n, x (veces), M (millones), $ (pesos), % . `genero: "f"` hace que la voz diga "seiscientas doce" (sustantivo femenino). Si una cifra no existe en el Excel, **se borra su bloque** (nunca inventar); las demás se reparten solas. Hoy todas tienen **cifras de ejemplo** (`_estado` lo indica): se reemplazan con el Excel del usuario.
+- `site/<slug>/index.html` — generado por `python tools/build.py [slug…]` (también copia `src/comun/` → lib, fuentes, logos Reliê; esas copias están en .gitignore).
+- `src/template.html` — plantilla común (interfaz, renderer, utilidades de escena, `marcaCalle()` para valla + tótem, grúa, avioneta, cámara, cifras, tarjetas). `src/_intro.js` intro, `src/_loop.js` recorrido + modo video, `src/_tex.js` texturas, `src/_ciudad.js` entorno urbano común.
+- `src/proyectos/<slug>/escena.js` — modelo del proyecto. Contrato: define `NL`, `FH`, `baseY`, `lv` (grupos que aparecen en orden con el scroll) y `ESC` = `{ C, grua: {x,z,color,h} | null, avion: {y,yV}, cam: {R,minY,finalR,finalY,finalLook,calle…}, revelar?(g,i,k,t), etiqueta?(b) }`. Prefijar los nombres propios (tmG, xzT…) para no chocar con la plantilla. `config.json {"ciudad": false}` quita la ciudad (Palmares).
 
 ## Decisiones de diseño (aprobadas por el usuario)
-- **Marca Reliê:** logo sello "Rê · Real estate marketing" (logo-ink.png / logo-white.png, de Drive `00.Relie/00.Marca/Logo`). Énfasis **#AD2455**, negro #1E1E1E, blanco. Tipografías **Playfair Display** (el logo coincide con Playfair Display **Bold 700**) y **Poppins**. Interfaz limpia y minimalista: **sin bordes negros**, sombras suaves.
-- **Intro (≈18 s, determinista):** botón "Comenzar" (activa el sonido) → sello aparece, se sostiene y sale → "Rêlie" entra letra a letra → "lie" sale → "Rêsultados" → subrayado + "Chapultepec 427 · 2026" → cortina a la escena. "Re" siempre en rojo y con la **flecha del logo** (hat.png) sobre la "e". Cada paso empieza cuando termina el anterior (el usuario pidió que nada se solape).
-- **Escena:** torre modelada a partir de los renders del proyecto (podio de celosía, lobby con cilindros azul/azul/verde, bloque de concreto con ventanas escalonadas y balcones, fuste con franjas de vidrio, volúmenes de vidrio en voladizo con jardines, cuarto de máquinas). Se construye nivel por nivel (36) con el scroll.
-- **Dron:** espiral ascendente suave, **sin temblor ni alabeo** (el usuario lo rechazó).
-- **Datos:** cifras **planas** (no 3D) en Playfair Bold #AD2455 + tarjeta; anclados a la escena y cruzando el cuadro (los de delante izq→der, los de detrás der→izq, por encima de la obra).
-- **Identidad del proyecto en la calle:** valla de obra y tótem con el brandbook de Chapultepec 427 (Drive del proyecto): verde #1D3C34, naranja #BA5826, amarillo #EBBC4E, azul #A6BBC8, gris cálido #D7D2CB; patrón del isotipo; logo SVG oficial. Sus fuentes (Silk Serif, Avenir) no están disponibles para web, por eso ahí solo va el logo.
-- **Grúa** de celosía detallada en amarillo del proyecto, con placa Reliê. **Avioneta** con banderola "¡Gracias por construir *resultados* con nosotros!" + logo; en vertical vuela más lejos y frena al centro para que se lea completa.
-- **Cierre:** tarjeta "Gracias por construir resultados con nosotros" + "Ver de nuevo" (se quitó "Agendar planeación 2027").
-- **Control:** scroll; botón "Automático" arriba a la derecha; botón de sonido junto a él.
-- **Sonido:** sintetizado con Web Audio (campanas de vidrio, colchones armónicos, soplos, ambiente de ciudad, zumbido de avioneta). Elegante, nada de videojuego.
+- **Marca Reliê:** logo sello; #AD2455, #1E1E1E, blanco; Playfair Display (Bold 700) + Poppins; interfaz limpia, sin bordes negros, sombras suaves.
+- **Intro:** Comenzar (activa sonido) → sello → "Rêlie" → "Rêsultados" → "<Proyecto> · 2026" → cortina. Nada se solapa. El scroll se bloquea durante la intro (en celular descartaba el letrero).
+- **Letrero** "Desliza hacia abajo para comenzar" tras la intro; se va al primer scroll; no sale en video.
+- **Fidelidad a los renders** en colores, volúmenes y detalles; mismo efecto de construcción por niveles en todos; solo cambian el modelo y la velocidad (menos niveles = sube más lento por nivel).
+- **Dron:** espiral suave, sin temblor. **Cifras** planas en Playfair #AD2455 + tarjeta, cruzando el cuadro.
+- **Calle:** valla de obra + tótem con la marca de cada proyecto; grúa en un color de su paleta. Palmares: sin calles extra ni edificios, solo la calle principal; barda de piedra, acceso con portón de madera y marquesina, palmeras.
+- **Cierre:** "Gracias por construir resultados con nosotros" + "Ver de nuevo"; avioneta con banderola.
+- **Sonido:** Web Audio sintetizado, elegante.
 
-## Datos
-Las cifras son **de ejemplo** (cliente ficticio en `site/chapultepec427/lib/relie.js`: 4,812 leads, 612 citas, 388 visitas, 74 ventas, ROI 6.8x, 1.9M alcance). Hay que reemplazarlas por las reales de Chapultepec 427 antes de enviar.
+## Video vertical (`?video=1`)
+- Más ágil que la web: intro ×1.6, recorrido de 30 s, cierre de 5.4 s → ~46.5 s. Tarjetas con motion graphics (cortina, línea que crece, palabras que suben, cifra que cuenta, índice "03 / 10"). Sin "desliza" en ningún texto.
+- `python tools/render.py <slug>` → `frames/<slug>/` (cuadros, track.wav, tiempos.json) + `videos/<slug>_sin_voz.mp4`. `--muestra 2,9,20` para revisar segundos sueltos.
+- Voz: `python tools/voz_gemini.py --proyecto <slug> --guion` (ver guion armado desde datos.json) y `--toma-unica` (una sola petición a Gemini TTS, voz **Charon**, modelo `gemini-3.8-flash-tts`; clave en `.env`). Plan gratuito: 10 peticiones/día. Para rehacer, borrar `voz/<slug>/toma_unica_Charon.wav`. Unir: `ffmpeg -i videos/<slug>_sin_voz.mp4 -i frames/<slug>/track_con_voz.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart videos/<slug>.mp4` (sin `-shortest`).
+- Revisar cada video completo (cortes, cifras, tarjetas) antes de entregar.
 
-## Pendiente (donde se quedó la conversación)
-1. ~~**GitHub**~~ **Hecho (2026-12-04):** publicado en https://reliemx.github.io/chapultepec427 (organización **RelieMX**, cuenta admin FelipeVesgaRelie; **nunca** felipevesga2003-blip). El repo viejo `FelipeVesgaRelie/relie-resultados-2026` quedó solo como redirección del enlace anterior; no publicar ahí. Antes de hacer push, confirmar con `gh auth status` que la cuenta activa sea FelipeVesgaRelie (`gh auth switch` si no).
-2. **Voz (prueba hecha 2026-12-04, con cifras de ejemplo):** voz **Charon** (elegida por el usuario), modelo `gemini-3.8-flash-tts`; "Chapultepec **cuatro veintisiete**" (no "cuatrocientos"). Clave en `.env` (ignorado por git). El plan gratuito da 10 peticiones/día y 3/min: usar siempre `python tools/voz_gemini.py --toma-unica` (todo el guion en 1 petición, se corta por silencios). Para rehacer: borrar `voz/toma_unica_Charon.wav`. Unir al video: `ffmpeg -i <video>.mp4 -i frames/track_con_voz.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart <salida>.mp4` (sin `-shortest`). Entregado: `Downloads\Relie_Resultados_2026_Chapultepec427_vertical_voz.mp4`. Con las cifras reales: cambiar textos del GUION y regenerar. Si cambian los tiempos, ajustar los segundos del guion: la línea de tiempo está en `src/_loop.js` (`TOUR0`, `TOUR`, `pAt`) y las cifras aparecen en p = .2, .3, .4, .5, .6, .7.
-3. **WhatsApp:** el MP4 pesa ~39 MB; si se necesita enviar directo, comprimir (por ejemplo `-crf 26`).
-
-## Modo video
-`index.html?video=1` activa el layout vertical y expone `window.__vframe(T)` (dibuja el instante T en segundos), `window.__video.total` y `window.__vaudio()` (WAV en base64). `tools/render.py` usa eso; luego ffmpeg (comando dentro del script).
+## Pendiente
+1. **Excel de resultados**: el usuario lo pasará; volcar a cada `site/<slug>/datos.json` (no inventar nada; borrar cifras que no estén). Luego regenerar voz y videos.
+2. Videos finales con voz de los 7 proyectos (después del Excel). El de Chapultepec entregado antes (66 s, versión vieja) queda obsoleto.
+3. WhatsApp: si un MP4 pesa mucho, comprimir (`-crf 26`).

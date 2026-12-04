@@ -12,7 +12,9 @@ const propLevel = f => (f > 0 && f < 1 ? Math.sin(Math.PI * f) : 0) * .045;
 
 // ---------- Paso de animación (compartido por la web y el video) ----------
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tPos = new THREE.Vector3(), tLook = new THREE.Vector3();
-let lastCap = '', capTimer, lastFov = 0;
+let lastCap = '', capTimer, lastFov = 0, tOfP = q => 0;   // tOfP: segundo del video en que el recorrido llega a q (solo video)
+const ease3 = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+const fmtK = (m, k) => fmt({ ...m, valor: m.fmt === 'x' || m.fmt === 'M' ? Math.round(m.valor * k * 10) / 10 : Math.round(m.valor * k) });
 const prog = document.getElementById('prog'), lvl = document.getElementById('lvl'), endEl = document.getElementById('end');
 function step(dt, t) {
   const fov = camera.aspect < 1 ? 52 : 40; if (fov !== lastFov) { camera.fov = lastFov = fov; camera.updateProjectionMatrix(); }
@@ -47,10 +49,21 @@ function step(dt, t) {
   const a = banGeo.attributes.position; for (let i = 0; i < a.count; i++) { const x = banBase[i * 3], y = banBase[i * 3 + 1], d = (BW / 2 - x) / BW; a.setZ(i, Math.sin(x * 1.1 + t * 7) * .22 * (1 - d) + Math.sin(y * 2 + t * 5) * .03); } a.needsUpdate = true;
   let si = 0; story.forEach((st, i) => { if (pS >= st[0]) si = i; });
   const s = story[si];
-  if (VIDEO) {   // en video el cambio de tarjeta es función del avance (determinista)
-    if (lastCap !== s[2]) { lastCap = s[2]; capK.textContent = s[1]; capT.textContent = s[2]; capD.textContent = s[3]; }
-    const nx = story[si + 1] ? story[si + 1][0] : 2, fi = si ? Math.min(1, (pS - s[0]) / .01) : 1, fo = Math.min(1, (nx - pS) / .01);
-    capEl.style.opacity = Math.max(0, Math.min(fi, fo)) * (1 - sm(.97, .985, pS)); capEl.style.transform = `translateY(${(1 - Math.min(fi, fo)) * 12}px)`;
+  if (VIDEO) {   // motion graphics de la tarjeta, función del tiempo del video (determinista)
+    if (lastCap !== s[2]) {
+      lastCap = s[2]; capK.textContent = String(si + 1).padStart(2, '0') + ' / ' + String(story.length).padStart(2, '0') + '   ' + s[1];
+      const words = s[2].split(' '); capT.innerHTML = words.map(w => '<span class="w"><span></span></span>').join(' ');
+      [...capT.querySelectorAll('.w>span')].forEach((e, i) => e.textContent = words[i]); capD.textContent = s[3]; capT.classList.toggle('num', !!s[4]);
+    }
+    const t0 = si ? tOfP(s[0]) : tOfP(0) + .2, t1 = story[si + 1] ? tOfP(story[si + 1][0]) : 1e9, a = t - t0, b = t1 - t;
+    const kin = ease3(a / .6), kout = ease3(b / .35), endFade = 1 - sm(.97, .985, pS);
+    capEl.style.opacity = Math.min(1, kout * 1.4) * endFade;
+    capEl.style.clipPath = `inset(0 ${(1 - kin) * 100}% 0 0)`;
+    capEl.style.transform = `translateX(${(1 - kin) * -40}px) translateY(${(1 - kout) * -14}px)`;
+    capEl.style.setProperty('--k', ease3((a - .15) / .5));
+    capT.querySelectorAll('.w>span').forEach((e, i) => { const k = ease3((a - .18 - i * .06) / .5); e.style.transform = `translateY(${(1 - k) * 105}%)`; });
+    if (s[4]) { const k = ease3((a - .2) / 1.1), w0 = capT.querySelector('.w>span'); if (w0) w0.textContent = fmtK(s[4], k); }
+    capD.style.opacity = ease3((a - .45) / .5); capD.style.transform = `translateY(${(1 - ease3((a - .45) / .5)) * 10}px)`;
   } else {
     if (lastCap !== s[2]) { lastCap = s[2]; capEl.classList.add('swap'); clearTimeout(capTimer); capTimer = setTimeout(() => { capK.textContent = s[1]; capT.textContent = s[2]; capD.textContent = s[3]; capEl.classList.remove('swap'); }, 260); }
     railEls.forEach((e, i) => { e.classList.toggle('on', i === si); e.classList.toggle('done', i < si); });
@@ -104,23 +117,26 @@ if (!VIDEO) {
 
 // ---------- Video vertical: cuadro a cuadro y pista de audio fuera de línea ----------
 if (VIDEO) {
-  const TOUR0 = IT.wipe / 1000, TOUR = 44, HOLD = 4.2, TOTAL = TOUR0 + TOUR + HOLD;
+  // video más ágil que la web: la intro corre VS veces más rápido y el recorrido dura TOUR s
+  const VS = 1.6, TOUR0 = IT.wipe / 1000 / VS, TOUR = 30, HOLD = 5.4, TOTAL = TOUR0 + TOUR + HOLD;
   const ACC_T = .08;   // perfil trapezoidal de velocidad: arranca y frena suave
   const pAt = T => { const x = Math.min(1, Math.max(0, (T - TOUR0) / TOUR)), a = ACC_T, vm = 1 / (1 - a);
     if (x < a) return vm * x * x / (2 * a); if (x > 1 - a) return 1 - vm * (1 - x) * (1 - x) / (2 * a); return vm * (x - a / 2); };
   const tAtP = pv => { let lo = TOUR0, hi = TOUR0 + TOUR; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; pAt(m) < pv ? lo = m : hi = m; } return lo; };
-  window.__video = { fps: 30, total: TOTAL }; window.__tp = tAtP;
+  window.__video = { fps: 30, total: TOTAL }; window.__tp = tAtP; tOfP = tAtP;
+  // tiempos para colocar la locución (los lee tools/voz_gemini.py vía tools/render.py)
+  window.__vtimes = () => ({ total: TOTAL, intro: VS, tour0: TOUR0, inicio: tAtP(.1), metricas: DATA.map(d => tAtP(d.p - W2 * .75)), final: tAtP(.8), cierre: TOUR0 + TOUR + .1 });
   window.__vready = (async () => { await introSetup; })();
   window.__vframe = T => {
     const ms = T * 1000;
-    if (intro.isConnected) { if (introAt(ms)) intro.remove(); }
+    if (intro.isConnected) { if (introAt(ms * VS)) intro.remove(); }
     p = pS = pAt(T); snap = true;
     step(1 / 30, T);
     const e = sm(TOUR0 + TOUR + .1, TOUR0 + TOUR + 1.0, T); endEl.style.opacity = e; endEl.firstElementChild.style.transform = `translateY(${(1 - e) * 20}px)`;
   };
   window.__vaudio = async () => {
     const sr = 48000, off = new OfflineAudioContext(2, Math.ceil(sr * TOTAL), sr), S = buildSynth(off, off.destination);
-    INTRO_SFX(S).forEach(([ms, f]) => f(ms / 1000));
+    INTRO_SFX(S).forEach(([ms, f]) => f(ms / 1000 / VS));
     S.air(TOUR0, TOTAL - TOUR0);
     SCENE_SFX.forEach(([th, fn]) => fn(S, th >= .99 ? TOUR0 + TOUR + .1 : tAtP(th)));
     const pr = S.prop(0, TOTAL); for (let T = 0; T < TOTAL; T += .05) { const f = flyAt(pAt(T)); pr.g.setValueAtTime(propLevel(f), T); pr.p.setValueAtTime(Math.max(-.9, Math.min(.9, f * 1.8 - .9)), T); }

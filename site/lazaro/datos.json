@@ -11,7 +11,8 @@
       "valor": 4812,
       "formato": "n",
       "frase": "Reconectamos con {v} personas interesadas en tu desarrollo",
-      "voz": "Reconectamos con {v} personas interesadas en tu desarrollo."
+      "voz": "{v} personas interesadas en tu desarrollo.",
+      "genero": "f"
     },
     {
       "id": "citas",
@@ -19,7 +20,8 @@
       "valor": 612,
       "formato": "n",
       "frase": "Recibimos {v} citas agendadas por tu equipo",
-      "voz": "{v} citas agendadas para tu equipo."
+      "voz": "{v} citas agendadas.",
+      "genero": "f"
     },
     {
       "id": "visitas",
@@ -27,7 +29,8 @@
       "valor": 388,
       "formato": "n",
       "frase": "Recorrieron tu showroom {v} familias",
-      "voz": "{v} familias recorrieron tu showroom."
+      "voz": "{v} familias en tu showroom.",
+      "genero": "f"
     },
     {
       "id": "ventas",
@@ -35,7 +38,8 @@
       "valor": 74,
       "formato": "n",
       "frase": "Resultado: {v} unidades vendidas",
-      "voz": "{v} unidades vendidas."
+      "voz": "{v} unidades vendidas.",
+      "genero": "f"
     },
     {
       "id": "roi",
@@ -43,7 +47,8 @@
       "valor": 6.8,
       "formato": "x",
       "frase": "Retornaste {v} veces tu inversión en pauta",
-      "voz": "Retornaste {v} veces tu inversión."
+      "voz": "{v} veces tu inversión.",
+      "genero": "m"
     },
     {
       "id": "alcance",
@@ -51,7 +56,8 @@
       "valor": 1.9,
       "formato": "M",
       "frase": "Rebasamos {v} de personas alcanzadas",
-      "voz": "Y alcanzamos a {v} de personas."
+      "voz": "{v} de personas alcanzadas.",
+      "genero": "m"
     }
   ],
   "tarjetas": {

@@ -1,7 +1,8 @@
 # Genera la locución con la API de Google AI Studio (Gemini TTS) y la mezcla con la pista del video.
 # Requisitos: pip install requests  ·  ffmpeg en el PATH  ·  clave de Google AI Studio en GEMINI_API_KEY
 #   o en un archivo .env en la raíz del proyecto (no se sube a git):  GEMINI_API_KEY=tu_clave
-# Uso:  python tools/voz_gemini.py                 -> genera voz/*.wav y frames/track_con_voz.wav
+# Uso:  python tools/voz_gemini.py --proyecto <slug> --guion   -> solo muestra el guion armado desde site/<slug>/datos.json
+#       python tools/voz_gemini.py --proyecto <slug> --toma-unica   -> voz/<slug>/ + frames/<slug>/track_con_voz.wav
 #       python tools/voz_gemini.py --toma-unica    -> TODO el guion en una sola petición (cuida la cuota diaria);
 #                                                    se corta por silencios en voz/v00..v13.wav y se mezcla igual
 #       python tools/voz_gemini.py --muestra       -> solo la primera línea con cada voz de VOCES_MUESTRA (voz/muestras/)
@@ -18,25 +19,41 @@ MODEL = os.environ.get('GEMINI_TTS_MODEL', 'gemini-3.8-flash-tts')
 VOICE = os.environ.get('GEMINI_VOICE', 'Charon')        # elegida por el usuario (dic 2026) entre Sulafat, Achernar, Gacrux, Charon, Algieba, Vindemiatrix
 VOCES_MUESTRA = ['Sulafat', 'Achernar', 'Gacrux', 'Charon', 'Algieba', 'Vindemiatrix']
 STYLE = 'warm, calm and elegant, speaking slowly, like a premium real estate film'
-VOZ = os.path.join(ROOT, 'voz'); os.makedirs(VOZ, exist_ok=True)
+# Proyecto: --proyecto <slug> (por defecto chapultepec427). El guion se arma desde site/<slug>/datos.json.
+import json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from numeros_es import cifra, anios
+SLUG = next((sys.argv[k + 1] for k, a in enumerate(sys.argv) if a == '--proyecto'), 'chapultepec427')
+DATOS = json.load(open(os.path.join(ROOT, 'site', SLUG, 'datos.json'), encoding='utf-8'))
+VOZ = os.path.join(ROOT, 'voz', SLUG); os.makedirs(VOZ, exist_ok=True)
+FRAMES = os.path.join(ROOT, 'frames', SLUG); os.makedirs(FRAMES, exist_ok=True)
 
-# (segundo de inicio en el video, texto) — sincronizado con la línea de tiempo del video de 66 s
-GUION = [
-    (0.8,  'Reliê. Real estate marketing.'),
-    (6.2,  'Este año construimos algo más que campañas.'),
-    (11.4, 'Construimos resultados.'),
-    (18.6, 'Bienvenido a tu dos mil veintiséis, Chapultepec cuatro veintisiete.'),
-    (23.4, 'Cada nivel, un mes de trabajo juntos.'),
-    (26.8, 'Reconectamos con cuatro mil ochocientas doce personas interesadas en tu desarrollo.'),
-    (31.2, 'Seiscientas doce citas agendadas para tu equipo.'),
-    (35.2, 'Trescientas ochenta y ocho familias recorrieron tu showroom.'),
-    (39.3, 'Setenta y cuatro unidades vendidas.'),
-    (43.3, 'Retornaste seis punto ocho veces tu inversión.'),
-    (47.4, 'Y alcanzamos a un punto nueve millones de personas.'),
-    (51.8, 'Tu torre dos mil veintiséis, terminada.'),
-    (56.0, 'Gracias por construir resultados con nosotros.'),
-    (62.2, 'Nos vemos en dos mil veintisiete.'),
-]
+def guion(d):
+    """(segundo de inicio, texto). Las cifras se reparten entre 26.8 s y 47.4 s (donde cruzan la escena en el video de 66 s)."""
+    tj = d.get('tarjetas', {}); nombre = d.get('proyecto_voz') or d['proyecto']; anio = anios(str(d.get('anio', 2026)))
+    ms = [m for m in d.get('metricas', []) if m.get('valor') not in ('', None)]
+    g = [(0.8, 'Reliê. Real estate marketing.'), (6.2, 'Este año construimos algo más que campañas.'), (11.4, 'Construimos resultados.'),
+         (18.6, f'Bienvenido a tu {anio}, {nombre}.'), (23.4, anios(tj.get('inicio', {}).get('titulo', 'Cada nivel, un mes de trabajo juntos')) + '.')]
+    for i, m in enumerate(ms):
+        t = 26.8 + (i * 20.6 / (len(ms) - 1) if len(ms) > 1 else 10)
+        txt = (m.get('voz') or m.get('frase', '{v}')).replace('{v}', cifra(m))
+        g.append((round(t, 1), txt[0].upper() + txt[1:]))
+    g += [(51.8, anios(tj.get('final', {}).get('titulo', 'Tu torre 2026, terminada')) + '.'), (56.0, 'Gracias por construir resultados con nosotros.'),
+          (62.2, f"Nos vemos en {anios(str(int(d.get('anio', 2026)) + 1))}.")]
+    # si ya se renderizó el video (tools/render.py), se usan sus tiempos reales (video ágil de ~45 s)
+    tf = os.path.join(FRAMES, 'tiempos.json')
+    if os.path.exists(tf):
+        T = json.load(open(tf)); vs = T['intro']; n = len(ms)
+        t = [.5, 6.2 / vs, 11.4 / vs, T['tour0'] + .3, None] + [x + .1 for x in T['metricas'][:n]] + [T['final'] + .3, T['cierre'] + .2, None]
+        g = [(round(a, 2), x) for a, (_, x) in zip(t, g) if a is not None]          # sin la línea de 'inicio' (queda en la tarjeta)
+        g[-1] = (g[-1][0], g[-1][1] + ' ' + GUION_FIN)                                 # cierre en una sola frase
+    return g
+
+GUION_FIN = f"Nos vemos en {anios(str(int(DATOS.get('anio', 2026)) + 1))}."
+GUION = guion(DATOS)
+if '--guion' in sys.argv:
+    for t, x in GUION: print(f'{t:5.1f}s  {x}')
+    sys.exit()
 
 def tts(text, out, voice=VOICE):
     url = f'https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent'
@@ -65,7 +82,7 @@ if '--muestra' in sys.argv:
 
 def toma_unica():
     """Una sola petición con todo el guion separado por pausas largas; luego se corta en los silencios."""
-    take = os.path.join(VOZ, f'toma_unica_{VOICE}.wav')
+    take = os.path.join(VOZ, f'toma_unica_{VOICE}.wav')   # borrar este archivo para regenerar
     if not os.path.exists(take):
         print('toma única:', len(GUION), 'frases con', VOICE, '·', MODEL)
         tts(' <long pause> '.join(t for _, t in GUION), take)
@@ -94,7 +111,7 @@ for i, (t, text) in enumerate(GUION):
     files.append((t, f))
 
 # Mezcla: música/efectos existentes + voz en sus tiempos; la pista de fondo baja cuando habla la voz (ducking)
-music = os.path.join(ROOT, 'frames', 'track.wav')
+music = os.path.join(FRAMES, 'track.wav')
 if not os.path.exists(music): music = os.path.join(ROOT, 'tools', 'track_sin_voz.wav')
 # si una frase aún no termina cuando toca la siguiente, la siguiente se recorre lo justo (0.3 s de respiro)
 fin_prev = 0; colocadas = []
@@ -110,7 +127,7 @@ for k, (t, f) in enumerate(files):
 mix = ''.join(f'[v{k}]' for k in range(len(files)))
 fc = ';'.join(chains) + f';{mix}amix=inputs={len(files)}:normalize=0,apad[voice];[voice]asplit[vk][vo];' \
      f'[0:a][vk]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[bed];[bed][vo]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5[out]'
-out = os.path.join(ROOT, 'frames', 'track_con_voz.wav')
+out = os.path.join(FRAMES, 'track_con_voz.wav')
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', fc, '-map', '[out]', '-ar', '48000', out], check=True)
 print('Listo:', out)
 print('Une con el video:  ffmpeg -y -i Relie_Resultados_2026_vertical.mp4 -i frames/track_con_voz.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart Relie_Resultados_2026_vertical_voz.mp4')

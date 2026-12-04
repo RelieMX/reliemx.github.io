@@ -57,7 +57,7 @@ button{font:inherit;color:inherit}
 .cap small{display:flex;align-items:center;gap:10px;font:500 10px Poppins;letter-spacing:.22em;text-transform:uppercase;color:var(--re-accent)}
 .cap small::before{content:"";width:18px;height:1px;background:var(--re-accent)}
 .cap b{display:block;font:400 26px/1.15 "Playfair Display";margin:10px 0 6px}
-.cap span{font:300 14px/1.55 Poppins;color:var(--re-muted)}
+.cap>span{font:300 14px/1.55 Poppins;color:var(--re-muted)}
 .cap.swap{opacity:0;transform:translateY(10px)}
 .rail{position:absolute;right:34px;top:50%;transform:translateY(-50%);z-index:9;display:flex;flex-direction:column-reverse;gap:16px;align-items:flex-end}
 .rail div{display:flex;align-items:center;gap:12px;font:400 10px Poppins;letter-spacing:.2em;text-transform:uppercase;color:var(--re-ink);opacity:.0;transition:opacity .4s}
@@ -125,7 +125,10 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 .vid .scene{top:150px;height:calc(100vh - 150px)}
 .vid .chip{display:block;left:48px;top:44px;font-size:20px;padding:16px 26px}
 .vid .cap{left:48px;right:48px;width:auto;bottom:72px;padding:40px 48px 46px}
-.vid .cap small{font-size:19px;gap:16px}.vid .cap small::before{width:40px;height:2px}.vid .cap b{font-size:58px;margin:18px 0 12px}.vid .cap span{font-size:28px;line-height:1.45}
+.vid .cap small{font-size:19px;gap:16px;white-space:pre}.vid .cap small::before{width:calc(56px * var(--k, 1));height:2px}
+.cap b.num .w:first-child>span{color:var(--re-accent)}
+.cap .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.1em;margin-bottom:-.1em}.cap .w>span{display:inline-block;will-change:transform}
+.vid .cap{border-left:6px solid var(--re-accent);will-change:clip-path,transform}.vid .cap b{font-size:58px;margin:18px 0 12px}.vid .cap>span{font-size:28px;line-height:1.45}
 .vid .end{opacity:0}.vid .end div{padding:80px 70px;max-width:920px}.vid .end img{height:160px}.vid .end h2{font-size:76px;margin:26px 0 16px}.vid .end p{font-size:30px;margin:0}.vid .end button{display:none}
 .vid .intro .word{font-size:160px}.vid .intro .seal{width:500px}.vid .intro .sub{font-size:22px;top:calc(50% + 175px)}
 @media(max-width:760px){.top .meta span{display:none}.top .meta i{display:none}.rail{display:none}.auto span{display:none}.auto{padding:5px}.cap b{font-size:22px}.chip{display:none}}
@@ -402,7 +405,7 @@ const capEl = document.getElementById('cap'), capK = document.getElementById('ca
 const TJ = CLIENTE.tarjetas, tj = (k, p) => TJ[k] ? [[p, TJ[k].capitulo, TJ[k].titulo, TJ[k].texto]] : [];
 const story = [
   ...tj('entrada', 0), ...tj('inicio', .1),
-  ...DATA.map(d => [d.p - W2 * .8, M[d.id].label, fmt(M[d.id]) + ' · ' + M[d.id].label, M[d.id].frase.join('') + '.']),
+  ...DATA.map(d => [d.p - W2 * .8, M[d.id].label, fmt(M[d.id]) + ' · ' + M[d.id].label, M[d.id].frase.join('') + '.', M[d.id]]),
   ...tj('final', .8), ...tj('cierre', .88),
 ];
 const rail = document.getElementById('rail');

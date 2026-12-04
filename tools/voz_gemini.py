@@ -7,9 +7,10 @@
 #                                                    se corta por silencios en voz/v00..v13.wav y se mezcla igual
 #       python tools/voz_gemini.py --muestra       -> solo la primera línea con cada voz de VOCES_MUESTRA (voz/muestras/)
 # Formato vigente (dic 2026): https://ai.google.dev/gemini-api/docs/speech-generation
-import os, re, sys, time, base64, wave, subprocess, requests
+import os, re, sys, time, base64, wave, subprocess, requests, shutil, glob
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FFMPEG = shutil.which('ffmpeg') or next(iter(glob.glob(os.path.expandvars(r'%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg*\*\bin\ffmpeg.exe'))), 'ffmpeg')
 envf = os.path.join(ROOT, '.env')
 if os.path.exists(envf):
     for ln in open(envf, encoding='utf-8-sig'):
@@ -88,7 +89,7 @@ def toma_unica():
         tts(' <long pause> '.join(t for _, t in GUION), take)
     with wave.open(take) as w: sr, sw, ch, pcm = w.getframerate(), w.getsampwidth(), w.getnchannels(), w.readframes(w.getnframes())
     dur = len(pcm) / (sr * sw * ch)
-    log = subprocess.run(['ffmpeg', '-hide_banner', '-i', take, '-af', 'silencedetect=noise=-42dB:d=0.3', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    log = subprocess.run([FFMPEG, '-hide_banner', '-i', take, '-af', 'silencedetect=noise=-42dB:d=0.3', '-f', 'null', '-'], capture_output=True, text=True).stderr
     ini = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', log)]; fin = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', log)]
     sil = [(a, b) for a, b in zip(ini, fin) if a > .05 and b < dur - .05]          # silencios internos
     cortes = sorted(sorted(sil, key=lambda x: x[0] - x[1])[:len(GUION) - 1])     # los N-1 más largos, en orden
@@ -128,6 +129,6 @@ mix = ''.join(f'[v{k}]' for k in range(len(files)))
 fc = ';'.join(chains) + f';{mix}amix=inputs={len(files)}:normalize=0,apad[voice];[voice]asplit[vk][vo];' \
      f'[0:a][vk]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[bed];[bed][vo]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5[out]'
 out = os.path.join(FRAMES, 'track_con_voz.wav')
-subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', fc, '-map', '[out]', '-ar', '48000', out], check=True)
+subprocess.run([FFMPEG, '-v', 'error', '-y', *inputs, '-filter_complex', fc, '-map', '[out]', '-ar', '48000', out], check=True)
 print('Listo:', out)
 print('Une con el video:  ffmpeg -y -i Relie_Resultados_2026_vertical.mp4 -i frames/track_con_voz.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart Relie_Resultados_2026_vertical_voz.mp4')

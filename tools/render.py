@@ -14,7 +14,8 @@ SLUG = args[0] if args else 'chapultepec427'
 OUT = os.path.join(ROOT, 'frames', SLUG); os.makedirs(OUT, exist_ok=True)
 VID = os.path.join(ROOT, 'videos'); os.makedirs(VID, exist_ok=True)
 MUESTRA = sys.argv[sys.argv.index('--muestra') + 1] if '--muestra' in sys.argv else None
-FFMPEG = shutil.which('ffmpeg') or os.path.expandvars(r'%LOCALAPPDATA%\Microsoft\WinGet\Links\ffmpeg.exe')
+import glob
+FFMPEG = shutil.which('ffmpeg') or next(iter(glob.glob(os.path.expandvars(r'%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg*\*\bin\ffmpeg.exe'))), 'ffmpeg')
 PORT = 8791
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '-d', os.path.join(ROOT, 'site')], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 try:

@@ -9,7 +9,7 @@ import sys, subprocess, time, base64, os, math
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WEB = os.path.join(ROOT, 'web'); OUT = os.path.join(ROOT, 'frames'); os.makedirs(OUT, exist_ok=True)
+WEB = os.path.join(ROOT, 'site', 'chapultepec427'); OUT = os.path.join(ROOT, 'frames'); os.makedirs(OUT, exist_ok=True)
 PORT = 8790
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '-d', WEB], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 try:

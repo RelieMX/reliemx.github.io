@@ -40,7 +40,7 @@ button{font:inherit;color:inherit}
 .top .meta span{font:400 10px/1.3 Poppins;letter-spacing:.22em;text-transform:uppercase;color:var(--re-muted);text-align:right}
 .top .meta span b{display:block;font-weight:500;color:var(--re-accent)}
 .top .meta i{width:1px;height:30px;background:rgba(30,30,30,.12)}
-.top .cl{height:46px;width:auto;display:block}
+.top .cl{height:46px;width:auto;max-width:min(170px,34vw);object-fit:contain;display:block}
 .prog{position:absolute;left:0;bottom:-2px;height:2px;width:100%;background:transparent}
 .prog i{display:block;height:100%;width:0;background:var(--re-accent)}
 .track{position:relative;height:1000vh}
@@ -418,6 +418,30 @@ function car(color) {
   scene.add(g); return g;
 }
 const movers = [];   // autos que circulan (los agrega la ciudad o el proyecto)
+// Valla de obra + tótem con la marca del proyecto (mismo esquema que Chapultepec 427).
+// o = { fondo, logo (Image), aspecto (alto/ancho del logo), franjas: [colores], patron(g, w, h), valla: [[x0, x1], ...], z, totem: [x, z, rotY] | null, logoTotem }
+function marcaCalle(o) {
+  const asp = o.aspecto || (o.logo ? o.logo.height / o.logo.width : .5);
+  const fit = (g, w, h, mw, mh, cy) => { if (!o.logo) return; let lw = mw, lh = lw * asp; if (lh > mh) { lh = mh; lw = lh / asp; } g.drawImage(o.logo, (w - lw) / 2, cy - lh / 2, lw, lh); };
+  const bands = (g, w, h, t) => (o.franjas || []).forEach((c, i, a) => { g.fillStyle = c; g.fillRect(i * w / a.length, h - t, w / a.length, t); });
+  const panel = tex(textCanvas(2048, 512, (g, w, h) => { g.fillStyle = o.fondo; g.fillRect(0, 0, w, h); if (o.patron) o.patron(g, w, h); fit(g, w, h, w * (o.logoValla || .34), h * .62, h / 2); bands(g, w, h, h * .035); }));
+  const side = std(o.fondo), grp = new THREE.Group(); scene.add(grp);
+  for (const [x0, x1] of (o.valla || [[-9.2, -1.2], [5.2, 13.8]])) {
+    const w = x1 - x0, t = panel.clone(); t.needsUpdate = true;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 1.9, .08), [side, side, side, side, std(0xffffff, { map: t, roughness: .7 }), side]);
+    m.position.set((x0 + x1) / 2, 1.1, o.z ?? 7.25); m.castShadow = m.receiveShadow = true; grp.add(m);
+    for (let x = x0; x <= x1 + .01; x += 2) cyl(.04, .04, 2.2, std(0x6B6E73, { metalness: .5 }), x, 1.1, (o.z ?? 7.25) - .1, grp, 8);
+  }
+  if (o.totem !== null) {
+    const [tx, tz, ry] = o.totem || [-10.6, 9.4, .5];
+    const tt = new THREE.Group(); tt.position.set(tx, 0, tz); tt.rotation.y = ry; scene.add(tt);
+    const tx2 = tex(textCanvas(512, 1400, (g, w, h) => { g.fillStyle = o.fondo; g.fillRect(0, 0, w, h); if (o.patron) { g.save(); g.beginPath(); g.rect(0, h * .55, w, h * .45); g.clip(); o.patron(g, w, h); g.restore(); } const L = o.logoTotem || o.logo; if (L) { const a = o.logoTotem ? L.height / L.width : asp; let lw = w * .8, lh = lw * a; if (lh > h * .4) { lh = h * .4; lw = lh / a; } g.drawImage(L, (w - lw) / 2, h * .12, lw, lh); } bands(g, w, h, 26); }));
+    const tm = std(o.fondo, { roughness: .6 });
+    const tot = new THREE.Mesh(new THREE.BoxGeometry(1.5, 4.1, .38), [tm, tm, tm, tm, std(0xffffff, { map: tx2, roughness: .55 }), tm]); tot.position.y = 2.25; tot.castShadow = true; tt.add(tot);
+    box(1.7, .2, .55, std(0xBFB8AE), 0, .1, 0, tt);
+  }
+  return grp;
+}
 
 // ---------- Entorno urbano común (avenida, calle lateral, banquetas, autos, ciudad de contexto) ----------
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), std(0xE2DCD2)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);

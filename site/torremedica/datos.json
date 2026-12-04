@@ -1,0 +1,79 @@
+{
+  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra).",
+  "proyecto": "Torre Médica Acueducto",
+  "proyecto_voz": "Torre Médica Acueducto",
+  "anio": 2026,
+  "logo": "logo-tm-azul.png",
+  "metricas": [
+    {
+      "id": "leads",
+      "etiqueta": "Leads generados",
+      "valor": 4812,
+      "formato": "n",
+      "frase": "Reconectamos con {v} personas interesadas en tu desarrollo",
+      "voz": "Reconectamos con {v} personas interesadas en tu desarrollo."
+    },
+    {
+      "id": "citas",
+      "etiqueta": "Citas agendadas",
+      "valor": 612,
+      "formato": "n",
+      "frase": "Recibimos {v} citas agendadas por tu equipo",
+      "voz": "{v} citas agendadas para tu equipo."
+    },
+    {
+      "id": "visitas",
+      "etiqueta": "Visitas a showroom",
+      "valor": 388,
+      "formato": "n",
+      "frase": "Recorrieron tu showroom {v} familias",
+      "voz": "{v} familias recorrieron tu showroom."
+    },
+    {
+      "id": "ventas",
+      "etiqueta": "Ventas cerradas",
+      "valor": 74,
+      "formato": "n",
+      "frase": "Resultado: {v} unidades vendidas",
+      "voz": "{v} unidades vendidas."
+    },
+    {
+      "id": "roi",
+      "etiqueta": "Retorno de inversión",
+      "valor": 6.8,
+      "formato": "x",
+      "frase": "Retornaste {v} veces tu inversión en pauta",
+      "voz": "Retornaste {v} veces tu inversión."
+    },
+    {
+      "id": "alcance",
+      "etiqueta": "Alcance en redes",
+      "valor": 1.9,
+      "formato": "M",
+      "frase": "Rebasamos {v} de personas alcanzadas",
+      "voz": "Y alcanzamos a {v} de personas."
+    }
+  ],
+  "tarjetas": {
+    "entrada": {
+      "capitulo": "Entrada",
+      "titulo": "Bienvenido a tu 2026",
+      "texto": "Empezamos en la obra de {proyecto}."
+    },
+    "inicio": {
+      "capitulo": "Podio",
+      "titulo": "Cada nivel, un mes de trabajo juntos",
+      "texto": "Estrategia, creatividad, operación y ventas en una misma dirección."
+    },
+    "final": {
+      "capitulo": "Helipuerto",
+      "titulo": "Tu torre 2026, terminada",
+      "texto": "Resultados reales sobre cimientos sólidos."
+    },
+    "cierre": {
+      "capitulo": "Cierre",
+      "titulo": "¡Gracias por construir con nosotros!",
+      "texto": "Nos vemos en 2027 para el siguiente proyecto."
+    }
+  }
+}

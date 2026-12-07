@@ -6,7 +6,8 @@ const SCENE_SFX = [
   [.8, (S, at) => S.pad(CHORD, at, 5, .03)],
   [.99, (S, at) => { S.pad(CHORD.map(f => f * 2), at, 6, .03); S.chime(NOTE.F5, at + .2, .1); S.chime(NOTE.C6, at + .55, .08); S.chime(NOTE.F6, at + .95, .06); }],
 ];
-const FLY0 = .84, FLY1 = .985, AV = { y: 18.2, yV: 21.5, ...(ESC.avion || {}) };
+const FLY0 = .84, FLY1 = .985;
+const _hq = new THREE.Quaternion(), _hqw = new THREE.Quaternion(), _he = new THREE.Euler(), _hp = new THREE.Vector3(), _hw = new THREE.Vector3(), _hc = new THREE.Vector3();
 const flyAt = p => sm(FLY0, FLY1, p);
 const propLevel = f => (f > 0 && f < 1 ? Math.sin(Math.PI * f) : 0) * .045;
 
@@ -36,14 +37,24 @@ function step(dt, t) {
     it.card.material.opacity = sm(.25, .7, enter) * (1 - sm(0, .6, leave));
     it.card.position.y = -it.size * .7 - (1 - sm(.25, .8, enter)) * it.size * .15;
   });
-  const fly = flyAt(pS); plane.visible = fly > 0 && fly < 1;
-  if (plane.visible) {
-    const th = theta(pS), rx = Math.cos(th), rz = -Math.sin(th), fx = -Math.sin(th), fz = -Math.cos(th);
-    const por = camera.aspect < 1, u = 2 * fly - 1;
-    // en vertical vuela más lejos y más lento al centro, para que la banderola entre completa en el cuadro
-    const s = por ? 8.2 + (.4 * u + .6 * u * u * u) * 30 : lerp(-22, 30, fly), dep = por ? 4 : 12;
-    plane.position.set(C.x + rx * s - fx * dep, (por ? AV.yV : AV.y) + Math.sin(t * 1.2) * .15, C.z + rz * s - fz * dep);
-    plane.rotation.set(0, th, Math.sin(t * .9) * .03);
+  const fly = flyAt(pS);
+  if (!heli) {   // avioneta: cruza el cuadro anclada a la cámara, más lenta al centro para que se lea la banderola
+    plane.visible = fly > 0 && fly < 1;
+    if (plane.visible) { const k = airPose(2 * fly - 1, t, plane.position, plane.quaternion); plane.scale.setScalar(.8 * k); plane.rotateZ(Math.sin(t * .9) * .03); }
+  } else {       // helicóptero: cruza con el letrero, se detiene al centro, suelta el letrero y aterriza en el helipuerto
+    const h = sm(.82, .975, pS); heli.visible = h > 0;
+    if (heli.visible) {
+      const cross = sm(0, .36, h), hand = sm(.5, .86, h), land = sm(.86, 1, h);
+      const k = airPose(-1 + cross, t, _hc, _hq);
+      const pad = ESC.helipuerto; pad.getWorldPosition(_hp); const top = _hp.y + .05 + .69;
+      _hw.set(_hp.x, top + 2.6 * (1 - land), _hp.z); _hqw.setFromEuler(_he.set(0, -Math.PI / 2 + .35 * (1 - land), 0));
+      const e = hand * hand * (3 - 2 * hand);
+      heli.position.copy(_hc).lerp(_hw, e); heli.quaternion.copy(_hq).slerp(_hqw, e);
+      if (e < 1) heli.rotateZ((-.06 + Math.sin(t * .9) * .02) * (1 - e));
+      heli.scale.setScalar(.8 * (k + (1 - k) * e));
+      const rel = sm(.5, .64, h); banner.material.opacity = 1 - rel; ESC.cable.visible = banner.visible = rel < 1; banner.position.y = -rel * 3;
+      const spin = 1 - .85 * land; rotor.rotation.y = t * 26 * spin; tailRotor.rotation.z = t * 40 * spin;
+    }
   }
   prop.rotation.x = t * 50;
   const a = banGeo.attributes.position; for (let i = 0; i < a.count; i++) { const x = banBase[i * 3], y = banBase[i * 3 + 1], d = (BW / 2 - x) / BW; a.setZ(i, Math.sin(x * 1.1 + t * 7) * .22 * (1 - d) + Math.sin(y * 2 + t * 5) * .03); } a.needsUpdate = true;

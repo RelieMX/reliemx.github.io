@@ -334,6 +334,40 @@ const BW = 12, banGeo = new THREE.PlaneGeometry(BW, 1.5, 80, 4); const banBase =
 const banner = new THREE.Mesh(banGeo, new THREE.MeshStandardMaterial({ map: banTex, side: THREE.DoubleSide, roughness: .8 })); banner.position.x = -2.4 - 3 - BW / 2; banner.castShadow = true; plane.add(banner);
 beam(V(-2.0, -.1, 0), V(-5.4, 0, 0), .012, cableM, plane); cyl(.03, .03, 1.6, std(0x2A2C30), -5.4, 0, 0, plane, 6);
 
+// ---------- Helicóptero (si el proyecto tiene helipuerto: ESC.helicoptero) ----------
+// Como los helicópteros de publicidad reales: el letrero va remolcado detrás de la cola con un cable; antes de aterrizar lo suelta.
+let heli = null, rotor = null, tailRotor = null;
+if (ESC.helicoptero) {
+  heli = new THREE.Group(); heli.scale.setScalar(.8); scene.add(heli); plane.visible = false;
+  const hw = std(0xF4F4F2, { roughness: .3, metalness: .15 }), hb = std(ESC.helicoptero.color || 0x004066, { roughness: .35, metalness: .2 });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), hw); body.scale.set(1.25, .78, .72); body.position.x = .25; body.castShadow = true; heli.add(body);
+  const band = new THREE.Mesh(new THREE.SphereGeometry(1.005, 28, 18, 0, Math.PI * 2, Math.PI * .58, Math.PI * .1), hb); band.scale.copy(body.scale); band.position.copy(body.position); heli.add(band);
+  const canopy = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16, 0, Math.PI * 2, 0, Math.PI * .55), glassM); canopy.scale.set(.72, .6, .64); canopy.position.set(.85, .05, 0); canopy.rotation.z = -.55; heli.add(canopy);
+  const boom = new THREE.Mesh(new THREE.CylinderGeometry(.09, .17, 2.6, 14), hw); boom.rotation.z = Math.PI / 2; boom.position.set(-1.9, .12, 0); boom.castShadow = true; heli.add(boom);
+  box(.62, .78, .06, hb, -3.15, .45, 0, heli); box(.3, .05, .9, hb, -2.75, .14, 0, heli);
+  tailRotor = new THREE.Group(); tailRotor.position.set(-3.2, .5, .1); heli.add(tailRotor); box(.06, .8, .05, std(0x2A2C30), 0, 0, 0, tailRotor);
+  cyl(.07, .07, .32, std(0x5A5E66), .25, .86, 0, heli, 10);
+  rotor = new THREE.Group(); rotor.position.set(.25, 1.03, 0); heli.add(rotor);
+  for (let k = 0; k < 4; k++) { const b = box(2.4, .025, .16, std(0x2A2C30), 1.2, 0, 0, rotor); const piv = new THREE.Group(); piv.rotation.y = k * Math.PI / 2; piv.add(b); rotor.add(piv); }
+  const blur = new THREE.Mesh(new THREE.CircleGeometry(2.45, 40), new THREE.MeshBasicMaterial({ color: 0x555555, transparent: true, opacity: .1, side: THREE.DoubleSide, depthWrite: false })); blur.rotation.x = -Math.PI / 2; rotor.add(blur);
+  for (const s of [1, -1]) { cyl(.04, .04, 2.1, std(0x6E7176, { metalness: .6 }), .25, -.86, s * .55, heli, 8).rotation.z = Math.PI / 2; beam(V(-.2, -.5, s * .3), V(-.2, -.86, s * .55), .03, std(0x6E7176), heli); beam(V(.8, -.5, s * .3), V(.8, -.86, s * .55), .03, std(0x6E7176), heli); }
+  // el letrero pasa de la avioneta al helicóptero, colgado de la cola
+  banner.position.x = -3.4 - 2.4 - BW / 2; heli.add(banner); banner.material.transparent = true;
+  ESC.cable = new THREE.Group(); heli.add(ESC.cable); beam(V(-3.2, .1, 0), V(-5.8, 0, 0), .012, cableM, ESC.cable); cyl(.03, .03, 1.6, std(0x2A2C30), -5.8, 0, 0, ESC.cable, 6);
+}
+// Aeronave anclada a la cámara: misma distancia y misma proporción del cuadro en todos los proyectos y formatos.
+// u en [-1, 1]: -1 entra por la izquierda, 0 centrada (avión + letrero al centro), 1 sale por la derecha.
+const AIR_LEN = 16.5, AIR_MID = 6.6, AIR_D = 14, _aF = new THREE.Vector3(), _aR = new THREE.Vector3(), _aU = new THREE.Vector3();
+function airPose(u, t, pos, quat) {
+  const tH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), tW = tH * camera.aspect, halfW = tW * AIR_D, halfH = tH * AIR_D;
+  const k = Math.min(1.15, 2 * halfW * (camera.aspect < 1 ? .92 : .8) / AIR_LEN);                         // escala para que ocupe ~80 % del ancho
+  _aF.set(0, 0, -1).applyQuaternion(camera.quaternion); _aR.set(1, 0, 0).applyQuaternion(camera.quaternion); _aU.set(0, 1, 0).applyQuaternion(camera.quaternion);
+  const s = (.4 * u + .6 * u * u * u) * (halfW + AIR_LEN * k * .6);
+  pos.copy(camera.position).addScaledVector(_aF, AIR_D).addScaledVector(_aR, s + AIR_MID * k).addScaledVector(_aU, halfH * .48 + Math.sin(t * 1.2) * .06 * k);
+  quat.copy(camera.quaternion); return k;
+}
+
+
 // ---------- Recorrido del dron (suave, sin vibración) ----------
 const C = new THREE.Vector3(...(ESC.C || [0, 0, -1.6]));
 const CAM = { R: 18, minY: 7.2, finalR: 38, finalY: 15, finalLook: 12, calle: [2.4, 1.75, 20.7], calleLook: [-3.2, 2.1, 7.5], calleV: [1.2, 2.6, 21.5], calleLookV: [-6, 3.2, 8], ...(ESC.cam || {}) };

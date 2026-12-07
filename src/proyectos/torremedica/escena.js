@@ -4,7 +4,7 @@
 // núcleo ciego con ranuras y helipuerto en la azotea. Marca: azul #004066, crema #F1EDEA, logo de partículas.
 const TM = { azul: '#004066', azul2: '#1B3664', crema: '#F1EDEA', oscuro: '#222327' };
 const [tmBlanco] = await Promise.all(['logo-tm-blanco.png'].map(loadImg));
-const ESC = { C: [0.2, 0, -1.2], grua: { x: 6.4, z: -5.6, color: 0x1F4E79, h: 14.5 }, avion: { y: 11.6, yV: 14 },
+const ESC = { C: [0.2, 0, -1.2], grua: { x: 10.5, z: -8.2, color: 0x1F4E79, h: 14.5 }, helicoptero: { color: 0x004066 },
   cam: { R: 15, minY: 5.4, finalR: 26, finalY: 10, finalLook: 5 } };
 
 // ---------- Texturas propias ----------
@@ -74,7 +74,7 @@ for (let L = 0; L < NL; L++) {
     vol(x0, x1, z0, z1, 0, .08, darkM, g); vol(x0, x1, z1 - .06, z1, .08, .26, darkM, g); vol(x0, x1, z0, z0 + .06, .08, .26, darkM, g); vol(x0, x0 + .06, z0, z1, .08, .26, darkM, g); vol(x1 - .06, x1, z0, z1, .08, .26, darkM, g);
     vol(-3.2, -1.2, -4.8, -2.6, .08, .9, darkM, g);
     for (const [x, z] of [[-.6, -4.2], [2.4, -4.2], [-.6, .6], [2.4, .6]]) cyl(.06, .06, .9, std(0x6E7176, { metalness: .5 }), x, .5, z, g, 8);
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(3.6, .1, 5.4), [darkM, darkM, padM, darkM, darkM, darkM]); pad.position.set(.9, .98, -1.8); pad.castShadow = pad.receiveShadow = true; g.add(pad);
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(3.6, .1, 5.4), [darkM, darkM, padM, darkM, darkM, darkM]); pad.position.set(.9, .98, -1.8); pad.castShadow = pad.receiveShadow = true; ESC.helipuerto = pad; g.add(pad);
     railRect(g, -.9, 2.7, -4.5, .9, 1.03, .18);
   }
 }

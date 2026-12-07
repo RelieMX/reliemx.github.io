@@ -41,20 +41,9 @@ function step(dt, t) {
   if (!heli) {   // avioneta: cruza el cuadro anclada a la cámara, más lenta al centro para que se lea la banderola
     plane.visible = fly > 0 && fly < 1;
     if (plane.visible) { const k = airPose(2 * fly - 1, t, plane.position, plane.quaternion); plane.scale.setScalar(.8 * k); plane.rotateZ(Math.sin(t * .9) * .03); }
-  } else {       // helicóptero: cruza con el letrero, se detiene al centro, suelta el letrero y aterriza en el helipuerto
-    const h = sm(.82, .975, pS); heli.visible = h > 0;
-    if (heli.visible) {
-      const cross = sm(0, .36, h), hand = sm(.5, .86, h), land = sm(.86, 1, h);
-      const k = airPose(-1 + cross, t, _hc, _hq);
-      const pad = ESC.helipuerto; pad.getWorldPosition(_hp); const top = _hp.y + .05 + .69;
-      _hw.set(_hp.x, top + 2.6 * (1 - land), _hp.z); _hqw.setFromEuler(_he.set(0, -Math.PI / 2 + .35 * (1 - land), 0));
-      const e = hand * hand * (3 - 2 * hand);
-      heli.position.copy(_hc).lerp(_hw, e); heli.quaternion.copy(_hq).slerp(_hqw, e);
-      if (e < 1) heli.rotateZ((-.06 + Math.sin(t * .9) * .02) * (1 - e));
-      heli.scale.setScalar(.8 * (k + (1 - k) * e));
-      const rel = sm(.5, .64, h); banner.material.opacity = 1 - rel; ESC.cable.visible = banner.visible = rel < 1; banner.position.y = -rel * 3;
-      const spin = 1 - .85 * land; rotor.rotation.y = t * 26 * spin; tailRotor.rotation.z = t * 40 * spin;
-    }
+  } else {       // helicóptero: vuelo continuo hasta aterrizar en el helipuerto
+    const h = Math.min(1, Math.max(0, (pS - .865) / .117)); heli.visible = h > 0;
+    if (heli.visible) heliFly(h, t);
   }
   prop.rotation.x = t * 50;
   const a = banGeo.attributes.position; for (let i = 0; i < a.count; i++) { const x = banBase[i * 3], y = banBase[i * 3 + 1], d = (BW / 2 - x) / BW; a.setZ(i, Math.sin(x * 1.1 + t * 7) * .22 * (1 - d) + Math.sin(y * 2 + t * 5) * .03); } a.needsUpdate = true;

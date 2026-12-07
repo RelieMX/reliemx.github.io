@@ -40,7 +40,7 @@ def guion(d):
         txt = (m.get('voz') or m.get('frase', '{v}')).replace('{v}', cifra(m))
         g.append((round(t, 1), txt[0].upper() + txt[1:]))
     g += [(51.8, anios(tj.get('final', {}).get('titulo', 'Tu torre 2026, terminada')) + '.'), (56.0, 'Gracias por construir resultados con nosotros.'),
-          (62.2, f"Nos vemos en {anios(str(int(d.get('anio', 2026)) + 1))}.")]
+          (62.2, f"Sigamos construyendo resultados de la mano en {anios(str(int(d.get('anio', 2026)) + 1))}.")]
     # si ya se renderizó el video (tools/render.py), se usan sus tiempos reales (video ágil de ~45 s)
     tf = os.path.join(FRAMES, 'tiempos.json')
     if os.path.exists(tf):
@@ -50,7 +50,7 @@ def guion(d):
         g[-1] = (g[-1][0], g[-1][1] + ' ' + GUION_FIN)                                 # cierre en una sola frase
     return g
 
-GUION_FIN = f"Nos vemos en {anios(str(int(DATOS.get('anio', 2026)) + 1))}."
+GUION_FIN = f"Sigamos construyendo resultados de la mano en {anios(str(int(DATOS.get('anio', 2026)) + 1))}."
 GUION = guion(DATOS)
 if '--guion' in sys.argv:
     for t, x in GUION: print(f'{t:5.1f}s  {x}')

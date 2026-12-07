@@ -149,7 +149,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
     <nav class="rail" id="rail" aria-label="Capítulos"></nav>
     <div class="hint" id="hint" aria-hidden="true"><i></i>Desliza hacia abajo para comenzar</div>
     <div class="cap" id="cap"><small id="capK"></small><b id="capT"></b><span id="capD"></span></div>
-    <div class="end" id="end"><div><img src="logo-ink.png" alt=""><h2>Gracias por construir <em>resultados</em> con nosotros</h2><p>Nos vemos en 2027 para el siguiente proyecto.</p><button type="button" id="again">Ver de nuevo</button></div></div>
+    <div class="end" id="end"><div><img src="logo-ink.png" alt=""><h2>Gracias por construir <em>resultados</em> con nosotros</h2><p id="endTxt">Sigamos construyendo resultados de la mano en 2027.</p><button type="button" id="again">Ver de nuevo</button></div></div>
   </section>
 </main>
 <div class="intro" id="intro">
@@ -175,6 +175,7 @@ document.title = 'Reliê · Resultados ' + CLIENTE.anio + ' · ' + CLIENTE.nombr
 { const l = document.getElementById('clLogo'); l.src = CLIENTE.logo; l.alt = CLIENTE.nombre; }
 document.getElementById('subName').textContent = CLIENTE.nombre;
 document.querySelectorAll('.anio').forEach(e => e.textContent = CLIENTE.anio);
+{ const e = document.getElementById('endTxt'); if (CLIENTE.tarjetas.cierre) e.textContent = CLIENTE.tarjetas.cierre.texto; }
 const ACC = '#AD2455', INK = '#1E1E1E';
 
 // ---------- Modo ----------
@@ -327,7 +328,7 @@ if (!VIDEO) {
 
 // ---------- Escena ----------
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-await Promise.all(['400 40px "Playfair Display"', '900 40px "Playfair Display"', '300 20px Poppins', '400 20px Poppins', '500 20px Poppins'].map(f => document.fonts.load(f))).catch(() => {});
+await Promise.all(['400 40px "Playfair Display"', '700 40px "Playfair Display"', '900 40px "Playfair Display"', '300 20px Poppins', '400 20px Poppins', '500 20px Poppins'].map(f => document.fonts.load(f))).catch(() => {});
 const [logoK, logoW] = await Promise.all(['logo-ink.png', 'logo-white.png'].map(loadImg));
 const pf = await new Promise((res, rej) => new FontLoader().load('lib/playfair-700.typeface.json', res, undefined, rej));
 
@@ -625,7 +626,7 @@ const banTex = tex(textCanvas(2048, 256, (g, w, h) => {
   const a = '¡Gracias por construir ', b = 'resultados', c = ' con nosotros!', pad = 130, gap = 56, lh = 150;
   const lw = logoK ? lh * logoK.width / logoK.height : 0;
   let fs = 112; g.textBaseline = 'middle';
-  do { g.font = `400 ${fs}px "Playfair Display"`; fs -= 2; } while (g.measureText(a + b + c).width + gap + lw > w - pad * 2 && fs > 40);
+  do { g.font = `700 ${fs}px "Playfair Display"`; fs -= 2; } while (g.measureText(a + b + c).width + gap + lw > w - pad * 2 && fs > 40);
   const tw = g.measureText(a + b + c).width; let x = (w - tw - gap - lw) / 2;   // bloque centrado con margen igual a ambos lados
   g.fillStyle = INK; g.fillText(a, x, h / 2 + 4); x += g.measureText(a).width; g.fillStyle = ACC; g.fillText(b, x, h / 2 + 4); x += g.measureText(b).width; g.fillStyle = INK; g.fillText(c, x, h / 2 + 4); x += g.measureText(c).width + gap;
   if (logoK) g.drawImage(logoK, x, (h - lh) / 2, lw, lh);
@@ -655,6 +656,57 @@ if (ESC.helicoptero) {
   // el letrero pasa de la avioneta al helicóptero, colgado de la cola
   banner.position.x = -3.4 - 2.4 - BW / 2; heli.add(banner); banner.material.transparent = true;
   ESC.cable = new THREE.Group(); heli.add(ESC.cable); beam(V(-3.2, .1, 0), V(-5.8, 0, 0), .012, cableM, ESC.cable); cyl(.03, .03, 1.6, std(0x2A2C30), -5.8, 0, 0, ESC.cable, 6);
+}
+
+// Vuelo del helicóptero: trayectoria suave en el mundo (no pegada a la cámara), calculada desde la toma final.
+// Pasa frente a la cámara con el letrero completo, gira hacia la torre, queda suspendido sobre el helipuerto y baja.
+// Velocidad continua (sin cortes): más lenta mientras se lee el letrero y frenando hasta el estacionario.
+let HP = null;
+function heliPath() {
+  const key = camera.aspect.toFixed(3) + camera.fov; if (HP && HP.key === key) return HP;
+  const cp = new THREE.Vector3(), cl = new THREE.Vector3(); pose(.95, cp, cl);
+  const m = new THREE.Matrix4().lookAt(cp, cl, new THREE.Vector3(0, 1, 0));
+  const F = new THREE.Vector3().subVectors(cl, cp).normalize(), R = new THREE.Vector3().setFromMatrixColumn(m, 0), U = new THREE.Vector3().crossVectors(R, F).normalize();
+  const tH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), tW = tH * camera.aspect, D = 18, halfW = tW * D, halfH = tH * D;
+  const k = Math.min(1, 2 * halfW * (camera.aspect < 1 ? .92 : .78) / 14.4);       // escala para que helicóptero + letrero quepan
+  const at = (x, y) => cp.clone().addScaledVector(F, D).addScaledVector(R, x).addScaledVector(U, y);
+  const pad = new THREE.Vector3(); ESC.helipuerto.getWorldPosition(pad); pad.y += .05 + .69;
+  const yb = halfH * .42, mid = 5.8 * k, side = new THREE.Vector3().subVectors(pad, cp).setY(0).normalize();
+  const B = at(mid, yb), hov = pad.clone().add(new THREE.Vector3(0, 2.4, 0));
+  // tras el cruce sigue de frente y se adentra en la escena en una curva amplia, bajando poco a poco hasta el helipuerto
+  const C2 = B.clone().lerp(hov, .4).add(new THREE.Vector3(0, .7, 0));
+  const pts = [at(-halfW - 2.5, yb), B, C2, hov];
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', .5);
+  // perfil de avance: velocidad mínima al pasar por el centro (lectura) y cero al llegar al estacionario
+  const L = curve.getLength(), xB = pts[0].distanceTo(pts[1]) / L, N = 600, tx = [0];
+  // velocidad según la posición en la ruta: más lenta al pasar por el centro (lectura) y frenando hasta el estacionario
+  const v = w => (1 - .6 * Math.exp(-Math.pow((w - xB) / .1, 2))) * Math.sqrt(Math.max(.0004, 1 - w));
+  for (let i = 1; i <= N; i++) tx.push(tx[i - 1] + 1 / N / v((i - .5) / N));
+  const T = tx[N]; for (let i = 0; i <= N; i++) tx[i] /= T;
+  HP = { key, curve, k, xB, pad, top: pts[3], prof: x => { let lo = 0, hi = N; while (hi - lo > 1) { const m = (lo + hi) >> 1; tx[m] < x ? lo = m : hi = m; } const f = (x - tx[lo]) / Math.max(1e-9, tx[hi] - tx[lo]); return (lo + Math.min(1, Math.max(0, f))) / N; } };
+  return HP;
+}
+const _ht = new THREE.Vector3(), _ht2 = new THREE.Vector3(), _hE = new THREE.Euler(0, 0, 0, 'YZX');
+function heliFly(h, t) {
+  const P = heliPath(), TR = .74;                                       // TR: fin del traslado (luego estacionario y descenso)
+  const x = Math.min(1, h / TR), w = P.prof(x), w2 = P.prof(Math.min(1, x + .01)), w0 = P.prof(Math.max(0, x - .01));
+  const spd = (w2 - w0) / .02, acc2 = (P.prof(Math.min(1, x + .02)) - 2 * w + P.prof(Math.max(0, x - .02))) / .0004;
+  let yaw, bank = 0, pitch = 0;
+  if (x < 1) {
+    P.curve.getPointAt(w, heli.position);
+    P.curve.getTangentAt(w, _ht); P.curve.getTangentAt(Math.min(1, w + .02), _ht2);
+    yaw = Math.atan2(-_ht.z, _ht.x); let dy = Math.atan2(-_ht2.z, _ht2.x) - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    bank = Math.max(-.18, Math.min(.18, -dy * spd * 4));                // se ladea en la curva
+    pitch = Math.max(-.14, Math.min(.12, -.07 * spd - .008 * acc2));    // nariz abajo al avanzar, arriba al frenar
+    P.yaw = yaw;
+  } else {
+    yaw = P.yaw ?? 0; const d = sm(.8, .97, h);                       // estacionario breve y descenso vertical suave
+    heli.position.copy(P.top); heli.position.y = P.top.y + (P.pad.y - P.top.y) * d + Math.sin(t * 2.1) * .04 * (1 - d);
+  }
+  _hE.set(bank, yaw, pitch); heli.quaternion.setFromEuler(_hE);
+  heli.scale.setScalar(.8 * (P.k + (1 - P.k) * sm(.25, .75, x)));
+  const rel = sm(P.xB - .01, P.xB + .06, w); banner.material.opacity = 1 - rel; banner.position.y = -rel * rel * 4; ESC.cable.visible = banner.visible = rel < 1;
+  const spin = 1 - .88 * sm(.975, 1, h); rotor.rotation.y = t * 26 * spin; tailRotor.rotation.z = t * 40 * spin;
 }
 // Aeronave anclada a la cámara: misma distancia y misma proporción del cuadro en todos los proyectos y formatos.
 // u en [-1, 1]: -1 entra por la izquierda, 0 centrada (avión + letrero al centro), 1 sale por la derecha.
@@ -802,20 +854,9 @@ function step(dt, t) {
   if (!heli) {   // avioneta: cruza el cuadro anclada a la cámara, más lenta al centro para que se lea la banderola
     plane.visible = fly > 0 && fly < 1;
     if (plane.visible) { const k = airPose(2 * fly - 1, t, plane.position, plane.quaternion); plane.scale.setScalar(.8 * k); plane.rotateZ(Math.sin(t * .9) * .03); }
-  } else {       // helicóptero: cruza con el letrero, se detiene al centro, suelta el letrero y aterriza en el helipuerto
-    const h = sm(.82, .975, pS); heli.visible = h > 0;
-    if (heli.visible) {
-      const cross = sm(0, .36, h), hand = sm(.5, .86, h), land = sm(.86, 1, h);
-      const k = airPose(-1 + cross, t, _hc, _hq);
-      const pad = ESC.helipuerto; pad.getWorldPosition(_hp); const top = _hp.y + .05 + .69;
-      _hw.set(_hp.x, top + 2.6 * (1 - land), _hp.z); _hqw.setFromEuler(_he.set(0, -Math.PI / 2 + .35 * (1 - land), 0));
-      const e = hand * hand * (3 - 2 * hand);
-      heli.position.copy(_hc).lerp(_hw, e); heli.quaternion.copy(_hq).slerp(_hqw, e);
-      if (e < 1) heli.rotateZ((-.06 + Math.sin(t * .9) * .02) * (1 - e));
-      heli.scale.setScalar(.8 * (k + (1 - k) * e));
-      const rel = sm(.5, .64, h); banner.material.opacity = 1 - rel; ESC.cable.visible = banner.visible = rel < 1; banner.position.y = -rel * 3;
-      const spin = 1 - .85 * land; rotor.rotation.y = t * 26 * spin; tailRotor.rotation.z = t * 40 * spin;
-    }
+  } else {       // helicóptero: vuelo continuo hasta aterrizar en el helipuerto
+    const h = Math.min(1, Math.max(0, (pS - .865) / .117)); heli.visible = h > 0;
+    if (heli.visible) heliFly(h, t);
   }
   prop.rotation.x = t * 50;
   const a = banGeo.attributes.position; for (let i = 0; i < a.count; i++) { const x = banBase[i * 3], y = banBase[i * 3 + 1], d = (BW / 2 - x) / BW; a.setZ(i, Math.sin(x * 1.1 + t * 7) * .22 * (1 - d) + Math.sin(y * 2 + t * 5) * .03); } a.needsUpdate = true;

@@ -2,7 +2,7 @@
 // Carga datos.json y devuelve { ...datos, metricas: [{ id, label, valor, fmt, frase: [texto] }] } con {v} y {proyecto} ya resueltos.
 export async function cargarDatos(url = 'datos.json') {
   const d = await fetch(url, { cache: 'no-cache' }).then(r => r.json());
-  const fill = (t, m) => (t || '').replaceAll('{v}', m ? fmt(m) : '').replaceAll('{proyecto}', d.proyecto);
+  const fill = (t, m) => (t || '').replaceAll('{v}', m ? fmt(m) : '').replaceAll('{proyecto}', d.proyecto).replaceAll('{siguiente}', String(Number(d.anio || 2026) + 1));
   const metricas = (d.metricas || []).filter(m => m && m.valor !== '' && m.valor != null).map(m => {
     const x = { id: m.id, label: m.etiqueta, valor: Number(m.valor), fmt: m.formato || 'n' };
     x.frase = [fill(m.frase, x)]; return x;

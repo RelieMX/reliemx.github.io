@@ -802,30 +802,36 @@ function pose(p, pos, look) {
 // tantas cifras como haya en datos.json (máx. 8), repartidas entre p = .2 y p = .7
 const DATA = CLIENTE.metricas.slice(0, 8).map((m, i, a) => ({ id: m.id, p: a.length > 1 ? .2 + i * .5 / (a.length - 1) : .45, depth: i % 2 ? 30 : 9, y: i % 2 ? .24 : .02, dir: i % 2 ? -1 : 1 }));
 const W2 = .052;   // medio ancho de la ventana de vida en scroll
-const numMat = new THREE.MeshBasicMaterial({ color: 0xAD2455, toneMapped: false, side: THREE.DoubleSide });
-function cardTex(m) {
-  return tex(textCanvas(1200, 380, (g, w, h) => {
-    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
-    g.fillStyle = ACC; g.fillRect(48, 70, 44, 3);
-    g.font = '500 26px Poppins'; g.fillText(m.label.toUpperCase().split('').join(String.fromCharCode(8202, 8202)), 110, 80);
-    g.fillStyle = INK; g.font = '400 58px "Playfair Display"';
-    const words = m.frase.join('').split(' '); let line = '', y = 175;
-    for (const wd of words) { const t = line ? line + ' ' + wd : wd; if (g.measureText(t).width > w - 260) { g.fillText(line, 48, y); line = wd; y += 70; } else line = t; }
+// las cifras alternan: tarjeta blanca + cifra roja / tarjeta roja + cifra blanca; cada cifra lleva una sombra
+// desplazada del color contrario para leerse sobre cualquier fondo (cielo, ladrillo, vidrio)
+const mbm = c => new THREE.MeshBasicMaterial({ color: c, toneMapped: false, side: THREE.DoubleSide });
+const numMat = [mbm(0xAD2455), mbm(0xFFFFFF)], numSh = [mbm(0xFFFFFF), mbm(0x7A1239)];
+function cardTex(m, roja) {
+  const CH = 440;
+  return tex(textCanvas(1200, CH, (g, w, h) => {
+    g.fillStyle = roja ? ACC : '#fff'; g.fillRect(0, 0, w, h);
+    g.fillStyle = roja ? '#fff' : ACC; g.fillRect(48, 76, 50, 4);
+    g.font = '500 32px Poppins'; g.fillText(m.label.toUpperCase().split('').join(String.fromCharCode(8202, 8202)), 118, 89);
+    g.fillStyle = roja ? '#fff' : INK; g.font = '400 70px "Playfair Display"';
+    const words = m.frase.join('').split(' '); let line = '', y = 200;
+    for (const wd of words) { const t = line ? line + ' ' + wd : wd; if (g.measureText(t).width > w - 250) { g.fillText(line, 48, y); line = wd; y += 84; } else line = t; }
     g.fillText(line + '.', 48, y);
-    if (logoK) { const lh = 92, lw = lh * logoK.width / logoK.height; g.drawImage(logoK, w - lw - 40, h - lh - 30, lw, lh); }
+    const lg = roja ? logoW : logoK;
+    if (lg) { const lh = 100, lw = lh * lg.width / lg.height; g.drawImage(lg, w - lw - 40, h - lh - 32, lw, lh); }
   }));
 }
-const items = DATA.map(d => {
-  const m = M[d.id], size = d.depth > 15 ? 2.4 : .95;
+const items = DATA.map((d, i) => {
+  const m = M[d.id], size = d.depth > 15 ? 2.4 : .95, roja = i % 2;
   const g = new THREE.Group(); scene.add(g);
   const holder = new THREE.Group(); g.add(holder); const glyphs = []; let x = 0;
   for (const ch of fmt(m)) {
     const geo = new THREE.ShapeGeometry(pf.generateShapes(ch, size), 10);
-    const mesh = new THREE.Mesh(geo, numMat); mesh.position.x = x; holder.add(mesh); glyphs.push(mesh);
+    const mesh = new THREE.Mesh(geo, numMat[roja]); mesh.position.x = x; holder.add(mesh); glyphs.push(mesh);
+    const sh = new THREE.Mesh(geo, numSh[roja]); sh.position.set(size * .045, -size * .045, -.01); mesh.add(sh);
     x += (pf.data.glyphs[ch]?.ha || 600) / pf.data.resolution * size;
   }
   holder.position.set(-x / 2, 0, 0);
-  const cw = size * 2.9, card = new THREE.Mesh(new THREE.PlaneGeometry(cw, cw * 380 / 1200), new THREE.MeshBasicMaterial({ map: cardTex(m), toneMapped: false, transparent: true }));
+  const cw = size * 3.1, card = new THREE.Mesh(new THREE.PlaneGeometry(cw, cw * 440 / 1200), new THREE.MeshBasicMaterial({ map: cardTex(m, roja), toneMapped: false, transparent: true }));
   card.position.set(0, -size * .7, 0); g.add(card);
   // orientación fija en el mundo: de frente al dron en su momento central
   const pp = new THREE.Vector3(), lk = new THREE.Vector3(); pose(d.p, pp, lk);

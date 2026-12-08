@@ -24,7 +24,7 @@ export const C = { ink: 0x1B1F3B, ink2: 0x262B52, coral: 0xFF5A3C, sand: 0xEFE7D
 // Crea una textura de texto en canvas (para letreros, ventanas, banderolas…)
 export function textCanvas(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d'); draw(g, w, h); return c;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; draw(g, w, h); return c;
 }
 
 // Ajusta renderer + cámara al tamaño del contenedor

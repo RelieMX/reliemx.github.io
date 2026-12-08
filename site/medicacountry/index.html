@@ -333,7 +333,7 @@ await Promise.all(['400 40px "Playfair Display"', '700 40px "Playfair Display"',
 const [logoK, logoW] = await Promise.all(['logo-ink.png', 'logo-white.png'].map(loadImg));
 const pf = await new Promise((res, rej) => new FontLoader().load('lib/playfair-700.typeface.json', res, undefined, rej));
 
-const tex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const tex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; };
 const M = Object.fromEntries(CLIENTE.metricas.map(m => [m.id, m]));
 const el = document.getElementById('scene'), track = document.getElementById('track');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -429,7 +429,7 @@ function marcaCalle(o) {
   const asp = o.aspecto || (o.logo ? o.logo.height / o.logo.width : .5);
   const fit = (g, w, h, mw, mh, cy) => { if (!o.logo) return; let lw = mw, lh = lw * asp; if (lh > mh) { lh = mh; lw = lh / asp; } g.drawImage(o.logo, (w - lw) / 2, cy - lh / 2, lw, lh); };
   const bands = (g, w, h, t) => (o.franjas || []).forEach((c, i, a) => { g.fillStyle = c; g.fillRect(i * w / a.length, h - t, w / a.length, t); });
-  const panel = tex(textCanvas(2048, 512, (g, w, h) => { g.fillStyle = o.fondo; g.fillRect(0, 0, w, h); if (o.patron) o.patron(g, w, h); fit(g, w, h, w * (o.logoValla || .34), h * .62, h / 2); bands(g, w, h, h * .035); }));
+  const panel = tex(textCanvas(4096, 1024, (g, w, h) => { g.fillStyle = o.fondo; g.fillRect(0, 0, w, h); if (o.patron) o.patron(g, w, h); fit(g, w, h, w * (o.logoValla || .34), h * .62, h / 2); bands(g, w, h, h * .035); }));
   const side = std(o.fondo), grp = new THREE.Group(); scene.add(grp);
   for (const [x0, x1] of (o.valla || [[-9.2, -1.2], [5.2, 13.8]])) {
     const w = x1 - x0, t = panel.clone(); t.needsUpdate = true;
@@ -440,7 +440,7 @@ function marcaCalle(o) {
   if (o.totem !== null) {
     const [tx, tz, ry] = o.totem || [-10.6, 9.4, .5];
     const tt = new THREE.Group(); tt.position.set(tx, 0, tz); tt.rotation.y = ry; scene.add(tt);
-    const tx2 = tex(textCanvas(512, 1400, (g, w, h) => { g.fillStyle = o.fondo; g.fillRect(0, 0, w, h); if (o.patron) { g.save(); g.beginPath(); g.rect(0, h * .55, w, h * .45); g.clip(); o.patron(g, w, h); g.restore(); } const L = o.logoTotem || o.logo; if (L) { const a = o.logoTotem ? L.height / L.width : asp; let lw = w * .8, lh = lw * a; if (lh > h * .4) { lh = h * .4; lw = lh / a; } g.drawImage(L, (w - lw) / 2, h * .12, lw, lh); } bands(g, w, h, 26); }));
+    const tx2 = tex(textCanvas(1024, 2800, (g, w, h) => { g.fillStyle = o.fondo; g.fillRect(0, 0, w, h); if (o.patron) { g.save(); g.beginPath(); g.rect(0, h * .55, w, h * .45); g.clip(); o.patron(g, w, h); g.restore(); } const L = o.logoTotem || o.logo; if (L) { const a = o.logoTotem ? L.height / L.width : asp; let lw = w * .8, lh = lw * a; if (lh > h * .4) { lh = h * .4; lw = lh / a; } g.drawImage(L, (w - lw) / 2, h * .12, lw, lh); } bands(g, w, h, 52); }));
     const tm = std(o.fondo, { roughness: .6 });
     const tot = new THREE.Mesh(new THREE.BoxGeometry(1.5, 4.1, .38), [tm, tm, tm, tm, std(0xffffff, { map: tx2, roughness: .55 }), tm]); tot.position.y = 2.25; tot.castShadow = true; tt.add(tot);
     box(1.7, .2, .55, std(0xBFB8AE), 0, .1, 0, tt);
@@ -755,7 +755,7 @@ function cardTex(m, roja) {
   }));
 }
 const items = DATA.map((d, i) => {
-  const m = M[d.id], size = d.depth > 15 ? 2.4 : .95, roja = i % 2;
+  const m = M[d.id], size = d.depth > 15 ? 2.4 : .95, roja = (i + (ESC.rojaCerca ? 1 : 0)) % 2;   // rojaCerca: la cifra cercana (sobre la fachada) va en tarjeta roja
   const g = new THREE.Group(); scene.add(g);
   const holder = new THREE.Group(); g.add(holder); const glyphs = []; let x = 0;
   for (const ch of fmt(m)) {

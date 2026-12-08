@@ -4,7 +4,7 @@
 // pérgola; al fondo, torre más alta de ladrillo café oscuro. Marca: terracota #7A3320, crema #F5EEE4, azul #8FABB9.
 const TA = { terra: '#7A3320', crema: '#F5EEE4', azul: '#8FABB9', gris: '#E5E1E6' };
 const [taLogo] = await Promise.all(['logo-ta-crema.svg'].map(loadImg));
-const ESC = { C: [0, 0, -1.6], grua: { x: 7.6, z: -6.6, color: 0x8FABB9, h: 12.5 }, avion: { y: 10.8, yV: 13.2 },
+const ESC = { rojaCerca: true, C: [0, 0, -1.6], grua: { x: 7.6, z: -6.6, color: 0x8FABB9, h: 12.5 }, avion: { y: 10.8, yV: 13.2 },
   cam: { R: 17, minY: 5, finalR: 27, finalY: 9.6, finalLook: 4 } };
 
 // ---------- Texturas propias ----------

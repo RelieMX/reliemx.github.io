@@ -5,7 +5,7 @@
 // a la calle, muro terracota con celosía vertical. Marca: rosa topo #BEA8A0, tinta #221F20, crema #EFEEE6.
 const LZ = { topo: '#BEA8A0', tinta: '#221F20', crema: '#EFEEE6', terra: '#C47862' };
 const [lzLogo] = await Promise.all(['logo-lazaro.png'].map(loadImg));
-const ESC = { C: [0, 0, -2.2], grua: { x: 5.8, z: -6.4, color: 0xC47862, h: 12 }, avion: { y: 11.4, yV: 13.4 },
+const ESC = { rojaCerca: true, C: [0, 0, -2.2], grua: { x: 5.8, z: -6.4, color: 0xC47862, h: 12 }, avion: { y: 11.4, yV: 13.4 },
   cam: { R: 16, minY: 5, finalR: 25, finalY: 9, finalLook: 4.2 } };
 
 // ---------- Texturas propias ----------

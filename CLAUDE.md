@@ -33,7 +33,7 @@ Renders de referencia: `Downloads\Renders\<proyecto>`. Branding: Drive `G:\.shor
 - **Sonido:** Web Audio sintetizado, elegante.
 
 ## Video vertical (`?video=1`)
-- Más ágil que la web: intro ×1.6, recorrido de 30 s, cierre de 5.4 s → ~46.5 s. Tarjetas con motion graphics (cortina, línea que crece, palabras que suben, cifra que cuenta, índice "03 / 10"). Sin "desliza" en ningún texto.
+- Más ágil que la web: intro de ~7.5 s en web y ×1.15 en video, recorrido de 30 s, cierre de 5.4 s → ~41.5 s. Tarjetas con motion graphics (cortina, línea que crece, palabras que suben, cifra que cuenta, índice "03 / 10"). Sin "desliza" en ningún texto.
 - `python tools/render.py <slug>` → `frames/<slug>/` (cuadros, track.wav, tiempos.json) + `videos/<slug>_sin_voz.mp4`. `--muestra 2,9,20` para revisar segundos sueltos.
 - Voz: `python tools/voz_gemini.py --proyecto <slug> --guion` (ver guion armado desde datos.json) y `--toma-unica` (una sola petición a Gemini TTS, voz **Charon**, modelo `gemini-3.8-flash-tts`; clave en `.env`). Plan gratuito: 10 peticiones/día. Para rehacer, borrar `voz/<slug>/toma_unica_Charon.wav`. Unir: `ffmpeg -i videos/<slug>_sin_voz.mp4 -i frames/<slug>/track_con_voz.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart videos/<slug>.mp4` (sin `-shortest`).
 - Revisar cada video completo (cortes, cifras, tarjetas) antes de entregar.

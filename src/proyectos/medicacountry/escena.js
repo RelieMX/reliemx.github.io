@@ -34,7 +34,7 @@ for (let L = 0; L < NL; L++) {
   if (L === 0) {   // lobby: vidrio, piedra oscura y letrero con el logo
     vol(X0 + .3, X1 - .3, Z0 + .3, Z1 - .3, 0, FH, [fm('store', Z1 - Z0), fm('store', Z1 - Z0), concTop, under, fm('store', X1 - X0), fm('store', X1 - X0)], g);
     for (const x of [X0 + .4, X1 - .4]) for (const z of [Z0 + .4, Z1 - .4]) box(.4, FH, .4, stoneL, x, FH / 2, z, g);
-    const sign = new THREE.Mesh(new THREE.BoxGeometry(2.2, .5, .08), [stoneD, stoneD, stoneD, stoneD, new THREE.MeshBasicMaterial({ map: tex(textCanvas(880, 200, (c, w, h) => { c.fillStyle = '#3E4248'; c.fillRect(0, 0, w, h); if (mcLogoW) { const lh = h * .78, lw = lh * mcLogoW.width / mcLogoW.height; c.drawImage(mcLogoW, (w - lw) / 2, (h - lh) / 2, lw, lh); } })), toneMapped: false }), stoneD]);
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(2.2, .5, .08), [stoneD, stoneD, stoneD, stoneD, new THREE.MeshBasicMaterial({ map: tex(textCanvas(1760, 400, (c, w, h) => { c.fillStyle = '#3E4248'; c.fillRect(0, 0, w, h); if (mcLogoW) { const lh = h * .78, lw = lh * mcLogoW.width / mcLogoW.height; c.drawImage(mcLogoW, (w - lw) / 2, (h - lh) / 2, lw, lh); } })), toneMapped: false }), stoneD]);
     sign.position.set(0, FH * .55, Z1 - .2); g.add(sign);
     for (let i = 0; i < 7; i++) bush(g, X0 + .6 + i * 1, .2, Z1 + .25, .24);
   } else if (L < CROWN) {   // oficinas: franjas al centro, bahías de esquina con aletas

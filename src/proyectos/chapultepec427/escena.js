@@ -26,7 +26,7 @@ const chPanel = (w, h, logoScale = .62, pat = true) => tex(textCanvas(w, h, (g) 
 
 // ---------- Identidad del proyecto a nivel de calle ----------
 // valla de obra con la marca Chapultepec 427
-const fencePanel = chPanel(2048, 512, .34);
+const fencePanel = chPanel(4096, 1024, .34);
 const fence = new THREE.Group(); scene.add(fence);
 for (const [x0, x1] of [[-9.2, -1.2], [5.2, 13.8]]) {
   const w = x1 - x0, t = fencePanel.clone(); t.repeat.set(1, 1); t.needsUpdate = true;
@@ -36,7 +36,7 @@ for (const [x0, x1] of [[-9.2, -1.2], [5.2, 13.8]]) {
 }
 // tótem del desarrollo en la esquina
 const totem = new THREE.Group(); totem.position.set(-10.6, 0, 9.4); totem.rotation.y = .5; scene.add(totem);
-const totTex = tex(textCanvas(512, 1400, (g, w, h) => { g.fillStyle = CH.green; g.fillRect(0, 0, w, h); isoPattern(g, 0, h * .55, w, h * .45, 150, CH.warm, .1); if (chB) { const lw = w * .86, lh = lw * 760 / 1260; g.drawImage(chB, (w - lw) / 2, h * .12, lw, lh); } [CH.orange, CH.yellow, CH.blue, CH.warm].forEach((c, i) => { g.fillStyle = c; g.fillRect(i * w / 4, h - 26, w / 4, 26); }); }));
+const totTex = tex(textCanvas(1024, 2800, (g, w, h) => { g.fillStyle = CH.green; g.fillRect(0, 0, w, h); isoPattern(g, 0, h * .55, w, h * .45, 300, CH.warm, .1); if (chB) { const lw = w * .86, lh = lw * 760 / 1260; g.drawImage(chB, (w - lw) / 2, h * .12, lw, lh); } [CH.orange, CH.yellow, CH.blue, CH.warm].forEach((c, i) => { g.fillStyle = c; g.fillRect(i * w / 4, h - 52, w / 4, 52); }); }));
 const tm = std(CH.green, { roughness: .6 });
 const tot = new THREE.Mesh(new THREE.BoxGeometry(1.5, 4.1, .38), [tm, tm, tm, tm, std(0xffffff, { map: totTex, roughness: .55 }), tm]); tot.position.y = 2.25; tot.castShadow = true; totem.add(tot);
 box(1.7, .2, .55, std(0xBFB8AE), 0, .1, 0, totem);

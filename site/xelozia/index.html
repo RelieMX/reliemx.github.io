@@ -602,7 +602,7 @@ box(.5, .5, .32, std(0xEBBC4E), 0, 0, 0, hookG); const hk = new THREE.Mesh(new T
 const load = box(1.6, .35, .5, std(0xC8C2B8), 0, -1.1, 0, hookG);
 beam(V(0, -.2, 0), V(-.7, -.95, 0), .01, cableM, hookG); beam(V(0, -.2, 0), V(.7, -.95, 0), .01, cableM, hookG);
 // letrero de la grúa con el logo Reliê
-const cranePlate = tex(textCanvas(1024, 256, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); if (logoK) { const lh = h * .8, lw = lh * logoK.width / logoK.height; g.drawImage(logoK, (w - lw) / 2, (h - lh) / 2, lw, lh); } }));
+const cranePlate = tex(textCanvas(2048, 512, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); if (logoK) { const lh = h * .8, lw = lh * logoK.width / logoK.height; g.drawImage(logoK, (w - lw) / 2, (h - lh) / 2, lw, lh); } }));
 for (const s of [1, -1]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.2, .8), new THREE.MeshStandardMaterial({ map: cranePlate, roughness: .6 })); pl.position.set(CL - 1.6, -.1, s * .56); if (s < 0) pl.rotation.y = Math.PI; slew.add(pl); }
 
 // ---------- Avioneta detallada ----------

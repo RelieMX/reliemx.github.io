@@ -182,7 +182,7 @@ const ACC = '#AD2455', INK = '#1E1E1E';
 
 // ---------- Escena ----------
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-await Promise.all(['400 40px "Playfair Display"', '700 40px "Playfair Display"', '900 40px "Playfair Display"', '300 20px Poppins', '400 20px Poppins', '500 20px Poppins'].map(f => document.fonts.load(f))).catch(() => {});
+await Promise.all(['400 40px "Playfair Display"', '700 40px "Playfair Display"', '900 40px "Playfair Display"', '300 20px Poppins', '400 20px Poppins', '500 20px Poppins', '600 20px Poppins'].map(f => document.fonts.load(f))).catch(() => {});
 const [logoK, logoW] = await Promise.all(['logo-ink.png', 'logo-white.png'].map(loadImg));
 const pf = await new Promise((res, rej) => new FontLoader().load('lib/playfair-700.typeface.json', res, undefined, rej));
 
@@ -444,17 +444,16 @@ function pose(p, pos, look) {
 // tantas cifras como haya en datos.json (máx. 8), repartidas entre p = .2 y p = .7
 const DATA = CLIENTE.metricas.slice(0, 8).map((m, i, a) => ({ id: m.id, p: a.length > 1 ? .2 + i * .5 / (a.length - 1) : .45, depth: i % 2 ? 30 : 9, y: i % 2 ? .24 : .02, dir: i % 2 ? -1 : 1 }));
 const W2 = .052;   // medio ancho de la ventana de vida en scroll
-// las cifras alternan: tarjeta blanca + cifra roja / tarjeta roja + cifra blanca; cada cifra lleva una sombra
-// desplazada del color contrario para leerse sobre cualquier fondo (cielo, ladrillo, vidrio)
+// las cifras alternan: tarjeta blanca + cifra roja / tarjeta roja + cifra y texto blancos (en negrita)
 const mbm = c => new THREE.MeshBasicMaterial({ color: c, toneMapped: false, side: THREE.DoubleSide });
-const numMat = [mbm(0xAD2455), mbm(0xFFFFFF)], numSh = [mbm(0xFFFFFF), mbm(0x7A1239)];
+const numMat = [mbm(0xAD2455), mbm(0xFFFFFF)];
 function cardTex(m, roja) {
   const CH = 440;
   return tex(textCanvas(1200, CH, (g, w, h) => {
     g.fillStyle = roja ? ACC : '#fff'; g.fillRect(0, 0, w, h);
     g.fillStyle = roja ? '#fff' : ACC; g.fillRect(48, 76, 50, 4);
-    g.font = '500 32px Poppins'; g.fillText(m.label.toUpperCase().split('').join(String.fromCharCode(8202, 8202)), 118, 89);
-    g.fillStyle = roja ? '#fff' : INK; g.font = '400 70px "Playfair Display"';
+    g.font = `${roja ? 600 : 500} 32px Poppins`; g.fillText(m.label.toUpperCase().split('').join(String.fromCharCode(8202, 8202)), 118, 89);
+    g.fillStyle = roja ? '#fff' : INK; g.font = `${roja ? 700 : 400} 70px "Playfair Display"`;
     const words = m.frase.join('').split(' '); let line = '', y = 200;
     for (const wd of words) { const t = line ? line + ' ' + wd : wd; if (g.measureText(t).width > w - 250) { g.fillText(line, 48, y); line = wd; y += 84; } else line = t; }
     g.fillText(line + '.', 48, y);
@@ -469,7 +468,6 @@ const items = DATA.map((d, i) => {
   for (const ch of fmt(m)) {
     const geo = new THREE.ShapeGeometry(pf.generateShapes(ch, size), 10);
     const mesh = new THREE.Mesh(geo, numMat[roja]); mesh.position.x = x; holder.add(mesh); glyphs.push(mesh);
-    const sh = new THREE.Mesh(geo, numSh[roja]); sh.position.set(size * .045, -size * .045, -.01); mesh.add(sh);
     x += (pf.data.glyphs[ch]?.ha || 600) / pf.data.resolution * size;
   }
   holder.position.set(-x / 2, 0, 0);

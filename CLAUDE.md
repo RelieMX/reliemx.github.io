@@ -27,7 +27,7 @@ Renders de referencia: `Downloads\Renders\<proyecto>`. Branding: Drive `G:\.shor
 - **Intro:** Comenzar (activa sonido) → sello → "Rêlie" → "Rêsultados" → "<Proyecto> · 2026" → cortina. Nada se solapa. El scroll se bloquea durante la intro (en celular descartaba el letrero).
 - **Letrero** "Desliza hacia abajo para comenzar" tras la intro; se va al primer scroll; no sale en video.
 - **Fidelidad a los renders** en colores, volúmenes y detalles; mismo efecto de construcción por niveles en todos; solo cambian el modelo y la velocidad (menos niveles = sube más lento por nivel).
-- **Dron:** espiral suave, sin temblor. **Cifras** planas en Playfair + tarjeta, cruzando el cuadro; alternan tarjeta blanca/cifra roja y tarjeta roja/texto y cifra blancos, con sombra de contraste en la cifra.
+- **Dron:** espiral suave, sin temblor. **Cifras** planas en Playfair + tarjeta, cruzando el cuadro; alternan tarjeta blanca/cifra roja y tarjeta roja/texto y cifra blancos; texto de la tarjeta roja en negrita. Sin sombras en los números (no le gustan).
 - **Calle:** valla de obra + tótem con la marca de cada proyecto; grúa en un color de su paleta. Palmares: sin calles extra ni edificios, solo la calle principal; barda de piedra, acceso con portón de madera y marquesina, palmeras.
 - **Cierre:** "Gracias por construir resultados con nosotros" + "Ver de nuevo"; avioneta con banderola.
 - **Sonido:** Web Audio sintetizado, elegante.

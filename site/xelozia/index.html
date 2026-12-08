@@ -237,13 +237,13 @@ const NOTE = { F3: 174.61, A3: 220, C4: 261.63, E4: 329.63, G4: 392, A4: 440, C5
 const CHORD = [NOTE.F3, NOTE.C4, NOTE.E4, NOTE.G4, NOTE.A4];
 // guion sonoro de la intro (ms desde que empieza)
 const INTRO_SFX = S => [
-  [300, at => { S.pad(CHORD, at, 5.2, .03); S.whoosh(at, 1.8, .05, 180, 1600); }],
-  [6000, at => S.chime(NOTE.F5, at, .1)],
-  [6480, at => S.chime(NOTE.C6, at, .06)],
-  [9780, at => S.whoosh(at, .9, .045, 900, 3200, 0, .3)],
-  [11270, at => { S.chime(NOTE.C6, at, .09); S.chime(NOTE.F6, at + .32, .07); S.pad(CHORD.map(f => f * 2), at, 5, .022); }],
-  [13110, at => { S.chime(NOTE.A6, at, .035, -.3); S.chime(NOTE.D6 * 2, at + .14, .025, .3); }],
-  [17810, at => S.whoosh(at, 1.2, .06, 300, 2600)],
+  [150, at => { S.pad(CHORD, at, 3.2, .03); S.whoosh(at, 1.1, .05, 180, 1600); }],
+  [1800, at => S.chime(NOTE.F5, at, .1)],
+  [2060, at => S.chime(NOTE.C6, at, .06)],
+  [3300, at => S.whoosh(at, .6, .045, 900, 3200, 0, .3)],
+  [4050, at => { S.chime(NOTE.C6, at, .09); S.chime(NOTE.F6, at + .22, .07); S.pad(CHORD.map(f => f * 2), at, 3.4, .022); }],
+  [4900, at => { S.chime(NOTE.A6, at, .035, -.3); S.chime(NOTE.D6 * 2, at + .12, .025, .3); }],
+  [6750, at => S.whoosh(at, .9, .06, 300, 2600)],
 ];
 const Snd = { ctx: null, S: null, on: false, prop: null }; window.__snd = Snd;
 Snd.start = () => {
@@ -259,7 +259,8 @@ const intro = document.getElementById('intro');
 const mkChars = (el, txt) => { el.innerHTML = [...txt].map(c => `<span class="ch"><span>${c}</span></span>`).join(''); return [...el.querySelectorAll('.ch>span')]; };
 const eo = x => 1 - Math.pow(1 - x, 3), ei = x => x * x * x, eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 const seg = (t, a, d) => Math.min(1, Math.max(0, (t - a) / d));
-const IT = { seal: 300, hold: 2100, sealOut: 4500, rel: 6000, lieOut: 9780, box: 10570, sul: 11270, line: 13110, sub: 14010, exit: 16810, wipe: 17810, end: 18710 };
+// ritmo ágil (~7.5 s): sello → Rêlie → Rêsultados → cortina
+const IT = { seal: 150, hold: 1000, sealOut: 1450, rel: 1800, lieOut: 3300, box: 3650, sul: 4050, line: 4900, sub: 5200, exit: 6350, wipe: 6750, end: 7450 };
 let introResolve; const introP = new Promise(r => introResolve = r);
 // mientras corre la intro la página no se desplaza (en celular el gesto de deslizar movía la escena por debajo
 // y el letrero "Desliza hacia abajo" se descartaba antes de aparecer); se libera cuando entra la cortina
@@ -285,18 +286,18 @@ const introSetup = (async () => {
   placeHat(); addEventListener('resize', placeHat);
   const seal = document.getElementById('seal'), line = document.getElementById('line'), sub = document.getElementById('sub'), word = document.getElementById('word');
   introAt = t => {
-    const a = eo(seg(t, IT.seal, 1800)), h = eio(seg(t, IT.hold, 2400)), o = ei(seg(t, IT.sealOut, 1000));
+    const a = eo(seg(t, IT.seal, 850)), h = eio(seg(t, IT.hold, 900)), o = ei(seg(t, IT.sealOut, 550));
     seal.style.opacity = a * (1 - o);
     seal.style.transform = `translateY(${-24 * o}px) scale(${(.8 + .2 * a) * (1 + .03 * h) * (1 + .12 * o)}) rotate(${-8 * (1 - a)}deg)`;
     seal.style.filter = `blur(${10 * (1 - a) + 8 * o}px)`; seal.style.clipPath = `circle(${75 * a}% at 50% 50%)`;
-    [...reC, ...lieC].forEach((s, i) => { const k = eo(seg(t, IT.rel + i * 120, 1100)), out = i >= 2 ? ei(seg(t, IT.lieOut + (i - 2) * 70, 650)) : 0; s.style.transform = `translateY(${110 * (1 - k) - 115 * out}%)`; });
-    box.style.width = (wLie + (wSul - wLie) * eio(seg(t, IT.box, 700))) + 'px';
+    [...reC, ...lieC].forEach((s, i) => { const k = eo(seg(t, IT.rel + i * 75, 700)), out = i >= 2 ? ei(seg(t, IT.lieOut + (i - 2) * 50, 420)) : 0; s.style.transform = `translateY(${110 * (1 - k) - 115 * out}%)`; });
+    box.style.width = (wLie + (wSul - wLie) * eio(seg(t, IT.box, 450))) + 'px';
     sul.style.visibility = t >= IT.sul ? 'visible' : 'hidden';
-    sulC.forEach((s, i) => { s.style.transform = `translateY(${110 * (1 - eo(seg(t, IT.sul + i * 70, 950)))}%)`; });
-    line.style.transform = `scaleX(${eio(seg(t, IT.line, 900))})`;
-    const si = eo(seg(t, IT.sub, 800)), so = seg(t, IT.exit, 500); sub.style.opacity = si * (1 - so); sub.style.transform = `translateY(${8 * (1 - si)}px)`;
-    const wo = ei(seg(t, IT.exit, 800)); word.style.opacity = 1 - wo; word.style.transform = `translateY(${-24 * wo}px) scale(${1 - .04 * wo})`;
-    intro.style.clipPath = `inset(0 0 ${eio(seg(t, IT.wipe, 900)) * 100}% 0)`;
+    sulC.forEach((s, i) => { s.style.transform = `translateY(${110 * (1 - eo(seg(t, IT.sul + i * 45, 620)))}%)`; });
+    line.style.transform = `scaleX(${eio(seg(t, IT.line, 550))})`;
+    const si = eo(seg(t, IT.sub, 550)), so = seg(t, IT.exit, 380); sub.style.opacity = si * (1 - so); sub.style.transform = `translateY(${8 * (1 - si)}px)`;
+    const wo = ei(seg(t, IT.exit, 550)); word.style.opacity = 1 - wo; word.style.transform = `translateY(${-24 * wo}px) scale(${1 - .04 * wo})`;
+    intro.style.clipPath = `inset(0 0 ${eio(seg(t, IT.wipe, 700)) * 100}% 0)`;
     if (t >= IT.wipe) introResolve();
     return t >= IT.end;
   };
@@ -931,7 +932,7 @@ if (!VIDEO) {
 // ---------- Video vertical: cuadro a cuadro y pista de audio fuera de línea ----------
 if (VIDEO) {
   // video más ágil que la web: la intro corre VS veces más rápido y el recorrido dura TOUR s
-  const VS = 1.6, TOUR0 = IT.wipe / 1000 / VS, TOUR = 30, HOLD = 5.4, TOTAL = TOUR0 + TOUR + HOLD;
+  const VS = 1.15, TOUR0 = IT.wipe / 1000 / VS, TOUR = 30, HOLD = 5.4, TOTAL = TOUR0 + TOUR + HOLD;
   const ACC_T = .08;   // perfil trapezoidal de velocidad: arranca y frena suave
   const pAt = T => { const x = Math.min(1, Math.max(0, (T - TOUR0) / TOUR)), a = ACC_T, vm = 1 / (1 - a);
     if (x < a) return vm * x * x / (2 * a); if (x > 1 - a) return 1 - vm * (1 - x) * (1 - x) / (2 * a); return vm * (x - a / 2); };

@@ -118,7 +118,7 @@ if (!VIDEO) {
 // ---------- Video vertical: cuadro a cuadro y pista de audio fuera de línea ----------
 if (VIDEO) {
   // video más ágil que la web: la intro corre VS veces más rápido y el recorrido dura TOUR s
-  const VS = 1.6, TOUR0 = IT.wipe / 1000 / VS, TOUR = 30, HOLD = 5.4, TOTAL = TOUR0 + TOUR + HOLD;
+  const VS = 1.15, TOUR0 = IT.wipe / 1000 / VS, TOUR = 30, HOLD = 5.4, TOTAL = TOUR0 + TOUR + HOLD;
   const ACC_T = .08;   // perfil trapezoidal de velocidad: arranca y frena suave
   const pAt = T => { const x = Math.min(1, Math.max(0, (T - TOUR0) / TOUR)), a = ACC_T, vm = 1 / (1 - a);
     if (x < a) return vm * x * x / (2 * a); if (x > 1 - a) return 1 - vm * (1 - x) * (1 - x) / (2 * a); return vm * (x - a / 2); };

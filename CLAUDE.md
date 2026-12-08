@@ -23,7 +23,7 @@ Renders de referencia: `Downloads\Renders\<proyecto>`. Branding: Drive `G:\.shor
 - `src/proyectos/<slug>/escena.js` — modelo del proyecto. Contrato: define `NL`, `FH`, `baseY`, `lv` (grupos que aparecen en orden con el scroll) y `ESC` = `{ C, grua: {x,z,color,h} | null, avion: {y,yV}, cam: {R,minY,finalR,finalY,finalLook,calle…}, revelar?(g,i,k,t), etiqueta?(b) }`. Prefijar los nombres propios (tmG, xzT…) para no chocar con la plantilla. `config.json {"ciudad": false}` quita la ciudad (Palmares).
 
 ## Decisiones de diseño (aprobadas por el usuario)
-- **Marca Reliê:** logo sello; #AD2455, #1E1E1E, blanco; Playfair Display (Bold 700) + Poppins; interfaz limpia, sin bordes negros, sombras suaves.
+- **Marca Reliê:** logo sello; #BE285D (antes #AD2455; aclarado levemente para contraste con oscuros), #1E1E1E, blanco; Playfair Display (Bold 700) + Poppins; interfaz limpia, sin bordes negros, sombras suaves.
 - **Intro:** Comenzar (activa sonido) → sello → "Rêlie" → "Rêsultados" → "<Proyecto> · 2026" → cortina. Nada se solapa. El scroll se bloquea durante la intro (en celular descartaba el letrero).
 - **Letrero** "Desliza hacia abajo para comenzar" tras la intro; se va al primer scroll; no sale en video.
 - **Fidelidad a los renders** en colores, volúmenes y detalles; mismo efecto de construcción por niveles en todos; solo cambian el modelo y la velocidad (menos niveles = sube más lento por nivel).

@@ -10,7 +10,7 @@
 VOICE: Reliê, "parte de tu equipo": serena, editorial, segura.
 IDEA: un recorrido de dron por la obra del cliente; los resultados cruzan la escena como piezas de la maqueta.
 PICTURE: la escena Three.js a pantalla completa; interfaz mínima, sin bordes, con sombras suaves.
-COLOUR and TYPE: blanco y negro del logo sello, énfasis #AD2455; Playfair Display + Poppins.
+COLOUR and TYPE: blanco y negro del logo sello, énfasis #BE285D; Playfair Display + Poppins.
 LAYOUT: barra superior con ambos logos, escena completa, tarjeta editorial abajo, capítulos a la derecha.
 */
 @font-face{font-family:"Playfair Display";font-weight:400;font-display:block;src:url(fonts/playfair-display-latin-400-normal.woff2) format("woff2")}
@@ -22,7 +22,7 @@ LAYOUT: barra superior con ambos logos, escena completa, tarjeta editorial abajo
 @font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(fonts/poppins-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(fonts/poppins-latin-600-normal.woff2) format("woff2")}
 :root{
-  --re-accent:#AD2455;   /* énfasis Reliê */
+  --re-accent:#BE285D;   /* énfasis Reliê */
   --re-ink:#1E1E1E;      /* negro del logo sello */
   --re-muted:#6B6B6B;
   --re-light:#F8F8F8;
@@ -176,7 +176,7 @@ document.title = 'Reliê · Resultados ' + CLIENTE.anio + ' · ' + CLIENTE.nombr
 document.getElementById('subName').textContent = CLIENTE.nombre;
 document.querySelectorAll('.anio').forEach(e => e.textContent = CLIENTE.anio);
 { const e = document.getElementById('endTxt'); if (CLIENTE.tarjetas.cierre) e.textContent = CLIENTE.tarjetas.cierre.texto; }
-const ACC = '#AD2455', INK = '#1E1E1E';
+const ACC = '#BE285D', INK = '#1E1E1E';
 
 // ---------- Modo ----------
 const VIDEO = new URLSearchParams(location.search).has('video');   // render local del video vertical
@@ -413,7 +413,7 @@ function lamp(x, z, dir = 1) { const g = new THREE.Group(); g.position.set(x, 0,
 const leafM = [0x4F8A4C, 0x5E9A52, 0x3F7744, 0x6FA35C].map(c => std(c, { flatShading: true, roughness: .9 }));
 const leafG = new THREE.IcosahedronGeometry(1, 1);
 function tree2(x, z, s = 1, p = scene, y = 0) { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); cyl(.07 * s, .12 * s, 1.6 * s, std(0x6E5444), 0, .8 * s, 0, g, 8); [[0, 2.0, 0, .85], [.45, 1.75, .2, .6], [-.4, 1.8, -.25, .62], [.1, 2.45, -.1, .55]].forEach(([a, b, c, r]) => { const m = new THREE.Mesh(leafG, leafM[Math.floor(rng() * 4)]); m.position.set(a * s, b * s, c * s); m.scale.set(r * s, r * s * .9, r * s); m.castShadow = true; g.add(m); }); return g; }
-const carCols = [0xE9E9E6, 0x2F3137, 0x8C939B, 0xAD2455, 0x1D3C34, 0xC9C3B9];
+const carCols = [0xE9E9E6, 0x2F3137, 0x8C939B, 0xBE285D, 0x1D3C34, 0xC9C3B9];
 const glassM = std(0x26303C, { roughness: .15, metalness: .5 }), tireM = std(0x1B1B1D), rimM = std(0xB9BCC0, { metalness: .7, roughness: .3 });
 function car(color) {
   const g = new THREE.Group(); const body = std(color, { roughness: .35, metalness: .4 });
@@ -622,7 +622,7 @@ for (const s of [1, -1]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.2
 
 // ---------- Avioneta detallada ----------
 const plane = new THREE.Group(); scene.add(plane); plane.scale.setScalar(.8);
-const pw = std(0xF6F6F4, { roughness: .35, metalness: .15 }), pa = std(0xAD2455, { roughness: .4, metalness: .2 });
+const pw = std(0xF6F6F4, { roughness: .35, metalness: .15 }), pa = std(0xBE285D, { roughness: .4, metalness: .2 });
 const prof = [[0, -2.0], [.12, -1.95], [.2, -1.5], [.3, -.6], [.42, .2], [.45, .9], [.4, 1.3], [.28, 1.55], [0, 1.62]].map(([r, y]) => new THREE.Vector2(r, y));
 const fus = new THREE.Mesh(new THREE.LatheGeometry(prof, 28), pw); fus.rotation.z = -Math.PI / 2; fus.castShadow = true; plane.add(fus);
 const stripe = new THREE.Mesh(new THREE.CylinderGeometry(.435, .44, .12, 28, 1, true), pa); stripe.rotation.z = Math.PI / 2; stripe.position.x = -.1; plane.add(stripe);
@@ -763,7 +763,7 @@ const DATA = CLIENTE.metricas.slice(0, 8).map((m, i, a) => ({ id: m.id, p: a.len
 const W2 = .052;   // medio ancho de la ventana de vida en scroll
 // las cifras alternan: tarjeta blanca + cifra roja / tarjeta roja + cifra y texto blancos (en negrita)
 const mbm = c => new THREE.MeshBasicMaterial({ color: c, toneMapped: false, side: THREE.DoubleSide });
-const numMat = [mbm(0xAD2455), mbm(0xFFFFFF)];
+const numMat = [mbm(0xBE285D), mbm(0xFFFFFF)];
 function cardTex(m, roja) {
   const CH = 440;
   return tex(textCanvas(1200, CH, (g, w, h) => {

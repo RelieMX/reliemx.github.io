@@ -131,7 +131,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 .vid .cap{border-left:6px solid var(--re-accent);will-change:clip-path,transform}.vid .cap b{font-size:58px;margin:18px 0 12px}.vid .cap>span{font-size:28px;line-height:1.45}
 .vid .end{opacity:0}.vid .end div{padding:80px 70px;max-width:920px}.vid .end img{height:160px}.vid .end h2{font-size:76px;margin:26px 0 16px}.vid .end p{font-size:30px;margin:0}.vid .end button{display:none}
 .vid .intro .word{font-size:160px}.vid .intro .seal{width:500px}.vid .intro .sub{font-size:22px;top:calc(50% + 175px)}
-@media(max-width:760px){.top .meta span{display:none}.top .meta i{display:none}.rail{display:none}.auto span{display:none}.auto{padding:5px}.cap b{font-size:22px}.chip{display:none}}
+@media(max-width:760px){.top .meta span{display:none}.top .meta i{display:none}.rail{display:none}.auto span{display:none}.auto{padding:5px}.cap b{font-size:22px}.cap>span{font-size:15.5px;line-height:1.5}.chip{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -765,7 +765,7 @@ function cardTex(m, roja, conPieza) {
   const c = document.createElement('canvas').getContext('2d'); c.font = `${roja ? 700 : 400} ${FS}px "Playfair Display"`;
   const L = lineas(c, punto(m.frase.join('')), maxW);
   const yTxt = 190, yEnd = yTxt + (L.length - 1) * LH;
-  const yNota = m.nota ? yEnd + 66 : yEnd, yBar = (m.nota ? yNota : yEnd) + 62, bar = m.fmt === '%';
+  const yNota = m.nota ? yEnd + 70 : yEnd, yBar = (m.nota ? yNota : yEnd) + 62, bar = m.fmt === '%';
   const H = Math.round((bar ? yBar + 18 : (m.nota ? yNota : yEnd)) + 74);
   const can = textCanvas(W, H, (g, w, h) => {
     g.fillStyle = roja ? ACC : '#fff'; g.fillRect(0, 0, w, h);
@@ -773,7 +773,7 @@ function cardTex(m, roja, conPieza) {
     g.font = `${roja ? 600 : 500} 30px Poppins`; g.fillText(m.label.toUpperCase().split('').join(String.fromCharCode(8202, 8202)), P + 68, 90);
     g.fillStyle = roja ? '#fff' : INK; g.font = `${roja ? 700 : 400} ${FS}px "Playfair Display"`;
     L.forEach((t, i) => g.fillText(t, P, yTxt + i * LH));
-    if (m.nota) { g.font = `500 32px Poppins`; g.fillStyle = roja ? 'rgba(255,255,255,.86)' : ACC; g.fillText(m.nota, P, yNota); }
+    if (m.nota) { g.font = `500 37px Poppins`; g.fillStyle = roja ? 'rgba(255,255,255,.86)' : ACC; g.fillText(m.nota, P, yNota); }
     if (bar) { g.fillStyle = roja ? 'rgba(255,255,255,.25)' : 'rgba(190,40,93,.14)'; g.fillRect(P, yBar - 9, maxW, 18); }
     const lg = roja ? logoW : logoK;
     if (lg) { const lh = 92, lw = lh * lg.width / lg.height; g.drawImage(lg, w - lw - 36, h - lh - 26, lw, lh); }
@@ -817,13 +817,13 @@ const items = DATA.map((d, i) => {
   if (pImg) {   // miniatura a la derecha, montada sobre el borde de la tarjeta
     const pw = size * .95, ph = pw * (pImg.height + 24 * pImg.height / 520) / (pImg.width + 24);
     pieza = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshBasicMaterial({ map: piezaTex(pImg, m.pieza.video), toneMapped: false, transparent: true, depthWrite: false, depthTest: false }));
-    pieza.renderOrder = 12; pieza.userData.base = new THREE.Vector3(cw / 2 - pw * .42, top - ch * .42, size * .03); cardG.parent.add(pieza);
+    pieza.renderOrder = 12; pieza.userData.base = new THREE.Vector3(cw / 2 - pw * .42, ch * .08, size * .03); cardG.add(pieza);   // dentro de la tarjeta: crece con ella
   }
   // orientación fija en el mundo: de frente al dron en su momento central
   const pp = new THREE.Vector3(), lk = new THREE.Vector3(); pose(d.p, pp, lk);
   const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(pp, lk, new THREE.Vector3(0, 1, 0)));
   g.quaternion.copy(q);
-  return { ...d, m, g, glyphs, card, cardG, cardY: top - ch / 2, fill, fillW, pieza, size, width: x };
+  return { ...d, m, g, glyphs, card, cardG, top, ch, fill, fillW, pieza, size, width: x };
 });
 const camF = new THREE.Vector3(), camR = new THREE.Vector3(), camU = new THREE.Vector3(), pp = new THREE.Vector3(), lk = new THREE.Vector3(), mtx = new THREE.Matrix4();
 function placeItem(it, p) {
@@ -899,8 +899,10 @@ function step(dt, t) {
     // tarjeta: sube y se asienta con un leve rebote; luego la barra crece y la miniatura de la pieza entra girando
     const out = 1 - sm(0, .6, leave), kc = sm(.22, .72, enter), eb = 1 + 2.2 * Math.pow(kc - 1, 3) + 1.2 * Math.pow(kc - 1, 2);
     it.card.material.opacity = Math.min(1, kc * 1.6) * out;
-    it.cardG.position.y = it.cardY - (1 - eb) * it.size * .35 - sm(.2, 1, leave) * it.size * .25;
-    it.cardG.scale.setScalar(.94 + .06 * eb);
+    // en celular (web en vertical, no el video) la tarjeta sale ~30% más grande, colgada del mismo borde superior
+    const big = !VIDEO && camera.aspect < 1 ? 1.3 : 1, sc = (.94 + .06 * eb) * big;
+    it.cardG.position.y = it.top - it.ch / 2 * sc - (1 - eb) * it.size * .35 - sm(.2, 1, leave) * it.size * .25;
+    it.cardG.scale.setScalar(sc);
     if (it.fill) { const kb = sm(.5, .95, enter), e = 1 - Math.pow(1 - kb, 3); it.fill.scale.x = Math.max(.0001, it.fillW * e); it.fill.position.x = it.fill.userData.x0 + it.fillW * e / 2; it.fill.material.opacity = out; }
     if (it.pieza) { const kp = sm(.55, 1, enter), ep = 1 + 2.4 * Math.pow(kp - 1, 3) + 1.4 * Math.pow(kp - 1, 2); it.pieza.material.opacity = Math.min(1, kp * 2) * out; it.pieza.scale.setScalar(Math.max(.001, .55 + .45 * ep)); it.pieza.position.copy(it.pieza.userData.base); it.pieza.position.y += (1 - ep) * it.size * .2; it.pieza.rotation.z = -.05 - (1 - ep) * .25 + Math.sin(t * .7) * .008; }
   });

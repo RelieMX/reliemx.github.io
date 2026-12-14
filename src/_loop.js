@@ -37,8 +37,10 @@ function step(dt, t) {
     // tarjeta: sube y se asienta con un leve rebote; luego la barra crece y la miniatura de la pieza entra girando
     const out = 1 - sm(0, .6, leave), kc = sm(.22, .72, enter), eb = 1 + 2.2 * Math.pow(kc - 1, 3) + 1.2 * Math.pow(kc - 1, 2);
     it.card.material.opacity = Math.min(1, kc * 1.6) * out;
-    it.cardG.position.y = it.cardY - (1 - eb) * it.size * .35 - sm(.2, 1, leave) * it.size * .25;
-    it.cardG.scale.setScalar(.94 + .06 * eb);
+    // en celular (web en vertical, no el video) la tarjeta sale ~30% más grande, colgada del mismo borde superior
+    const big = !VIDEO && camera.aspect < 1 ? 1.3 : 1, sc = (.94 + .06 * eb) * big;
+    it.cardG.position.y = it.top - it.ch / 2 * sc - (1 - eb) * it.size * .35 - sm(.2, 1, leave) * it.size * .25;
+    it.cardG.scale.setScalar(sc);
     if (it.fill) { const kb = sm(.5, .95, enter), e = 1 - Math.pow(1 - kb, 3); it.fill.scale.x = Math.max(.0001, it.fillW * e); it.fill.position.x = it.fill.userData.x0 + it.fillW * e / 2; it.fill.material.opacity = out; }
     if (it.pieza) { const kp = sm(.55, 1, enter), ep = 1 + 2.4 * Math.pow(kp - 1, 3) + 1.4 * Math.pow(kp - 1, 2); it.pieza.material.opacity = Math.min(1, kp * 2) * out; it.pieza.scale.setScalar(Math.max(.001, .55 + .45 * ep)); it.pieza.position.copy(it.pieza.userData.base); it.pieza.position.y += (1 - ep) * it.size * .2; it.pieza.rotation.z = -.05 - (1 - ep) * .25 + Math.sin(t * .7) * .008; }
   });

@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra).",
+  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra). 'nota' (opcional) es una frase corta bajo la principal; 'pieza' (opcional) muestra la miniatura de la pieza del año ({img, video}). Los % llevan barra animada; los números de 100,000 o más se abrevian en la cifra grande (518K).",
   "_fuente": "Cifras del documento 'Chapultepec 427 · Datos para el reporte anual 2026' (Drive, carpeta Reporte anual). No agregar nada que no esté ahí.",
   "proyecto": "Chapultepec 427",
   "proyecto_voz": "Chapultepec cuatro veintisiete",
@@ -11,17 +11,18 @@
       "etiqueta": "Leads recibidos",
       "valor": 989,
       "formato": "n",
-      "frase": "Recibiste {v} leads desde el 14 de agosto",
-      "voz": "{v} leads desde agosto.",
-      "genero": "m"
+      "frase": "¡{v} personas levantaron la mano por {proyecto} desde agosto!",
+      "voz": "¡{v} personas interesadas desde agosto!",
+      "genero": "f",
+      "nota": "Octubre fue el mejor mes, con 234."
     },
     {
       "id": "impresiones",
-      "etiqueta": "Impresiones en Meta",
+      "etiqueta": "Impresiones",
       "valor": 7.2,
       "formato": "M",
-      "frase": "Tu proyecto sumó {v} de impresiones en Meta",
-      "voz": "{v} de impresiones en Meta.",
+      "frase": "Tu proyecto se vio {v} de veces en pauta digital",
+      "voz": "Tu proyecto se vio {v} de veces.",
       "genero": "f"
     },
     {
@@ -29,7 +30,7 @@
       "etiqueta": "Citas",
       "valor": 46,
       "formato": "n",
-      "frase": "Se agendaron {v} citas con todos los canales",
+      "frase": "Se agendaron {v} citas para conocer {proyecto}",
       "voz": "{v} citas agendadas.",
       "genero": "f"
     },
@@ -38,8 +39,8 @@
       "etiqueta": "Visitas",
       "valor": 21,
       "formato": "n",
-      "frase": "Recibiste {v} visitas al desarrollo",
-      "voz": "{v} visitas al desarrollo.",
+      "frase": "¡{v} visitas recorrieron el desarrollo!",
+      "voz": "¡{v} visitas al desarrollo!",
       "genero": "f"
     },
     {
@@ -47,27 +48,34 @@
       "etiqueta": "Pieza del año",
       "valor": 224,
       "formato": "n",
-      "frase": "El Arte 3 de agosto trajo {v} leads",
+      "frase": "El Arte 3 de agosto fue la pieza del año: trajo {v} leads",
       "voz": "La pieza del año, el Arte 3, trajo {v} leads.",
-      "genero": "m"
+      "genero": "m",
+      "nota": "1.84 millones de impresiones por sí sola.",
+      "pieza": {
+        "img": "pieza-arte3.jpg",
+        "video": false
+      }
     },
     {
       "id": "ventas",
       "etiqueta": "Ventas digitales",
       "valor": 2,
       "formato": "n",
-      "frase": "Cerraste {v} ventas de origen digital, por Instagram",
-      "voz": "{v} ventas de origen digital.",
-      "genero": "f"
+      "frase": "¡Cerraste {v} ventas que nacieron en redes sociales!",
+      "voz": "¡{v} ventas de origen digital!",
+      "genero": "f",
+      "nota": "En octubre y en noviembre."
     },
     {
       "id": "avance",
       "etiqueta": "Avance de venta",
       "valor": 45,
       "formato": "%",
-      "frase": "El desarrollo llegó a {v} vendido: 101 de 224 unidades",
-      "voz": "{v} del desarrollo vendido.",
-      "genero": "m"
+      "frase": "Tu desarrollo ya va en {v} vendido",
+      "voz": "El desarrollo ya va en {v} vendido.",
+      "genero": "m",
+      "nota": "101 de 224 unidades."
     }
   ],
   "tarjetas": {

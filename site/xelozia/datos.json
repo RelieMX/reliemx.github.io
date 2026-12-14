@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra).",
+  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra). 'nota' (opcional) es una frase corta bajo la principal; 'pieza' (opcional) muestra la miniatura de la pieza del año ({img, video}). Los % llevan barra animada; los números de 100,000 o más se abrevian en la cifra grande (518K).",
   "_fuente": "Cifras del documento 'Xelozia · Datos para el reporte anual 2026' (Drive, carpeta Reporte anual). No agregar nada que no esté ahí.",
   "proyecto": "Xelozía",
   "proyecto_voz": "Xelozía",
@@ -11,17 +11,18 @@
       "etiqueta": "Leads recibidos",
       "valor": 2140,
       "formato": "n",
-      "frase": "Recibiste {v} leads en 2026",
-      "voz": "{v} leads en el año.",
-      "genero": "m"
+      "frase": "¡{v} personas se interesaron en {proyecto} este año!",
+      "voz": "¡{v} personas interesadas este año!",
+      "genero": "f",
+      "nota": "Abril fue el mejor mes en digital."
     },
     {
       "id": "impresiones",
-      "etiqueta": "Impresiones en Meta",
+      "etiqueta": "Impresiones",
       "valor": 4.4,
       "formato": "M",
-      "frase": "Tu proyecto sumó {v} de impresiones en Meta",
-      "voz": "{v} de impresiones en Meta.",
+      "frase": "¡Tu proyecto se vio {v} de veces!",
+      "voz": "¡Tu proyecto se vio {v} de veces!",
       "genero": "f"
     },
     {
@@ -29,18 +30,20 @@
       "etiqueta": "Visitas",
       "valor": 115,
       "formato": "n",
-      "frase": "Recibiste {v} visitas al desarrollo",
-      "voz": "{v} visitas al desarrollo.",
-      "genero": "f"
+      "frase": "¡{v} visitas recorrieron el desarrollo!",
+      "voz": "¡{v} visitas al desarrollo!",
+      "genero": "f",
+      "nota": "Mayo fue el mes con más visitas digitales."
     },
     {
       "id": "ventas",
       "etiqueta": "Ventas del año",
       "valor": 19,
       "formato": "n",
-      "frase": "Cerraste {v} ventas en el año",
-      "voz": "{v} ventas en el año.",
-      "genero": "f"
+      "frase": "¡Cerraste {v} ventas este año!",
+      "voz": "¡{v} ventas este año!",
+      "genero": "f",
+      "nota": "Junio fue el mes con más ventas digitales."
     },
     {
       "id": "cita_venta",
@@ -49,33 +52,36 @@
       "formato": "%",
       "frase": "El {v} de las citas terminó en venta",
       "voz": "El {v} de las citas terminó en venta.",
-      "genero": "m"
+      "genero": "m",
+      "nota": "Casi una de cada seis."
     },
     {
       "id": "ventas_dig",
       "etiqueta": "Ventas digitales",
       "valor": 8,
       "formato": "n",
-      "frase": "{v} de esas ventas fueron de origen digital",
-      "voz": "{v} ventas de origen digital.",
-      "genero": "f"
+      "frase": "¡{v} de esas ventas nacieron en digital!",
+      "voz": "¡{v} ventas de origen digital!",
+      "genero": "f",
+      "nota": "42% de las unidades vendidas."
     },
     {
       "id": "monto_dig",
       "etiqueta": "Vendido en digital",
       "valor": 13.1,
       "formato": "$M",
-      "frase": "Las ventas digitales sumaron {v}",
+      "frase": "Tus ventas digitales sumaron {v}",
       "voz": "{v} en ventas digitales.",
-      "genero": "m"
+      "genero": "m",
+      "nota": "38% del monto vendido del año."
     },
     {
       "id": "retorno",
       "etiqueta": "Retorno de la pauta",
       "valor": 14.8,
       "formato": "x",
-      "frase": "Cada peso de pauta regresó {v} en ventas digitales",
-      "voz": "Cada peso de pauta regresó {v} en ventas.",
+      "frase": "¡Cada peso invertido en pauta regresó {v} en ventas!",
+      "voz": "¡Cada peso de pauta regresó {v} en ventas!",
       "genero": "m"
     }
   ],

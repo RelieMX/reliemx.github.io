@@ -5,7 +5,7 @@ const buf = fs.readFileSync(src);
 const font = opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
 const round = Math.round, scale = 100000 / ((font.unitsPerEm || 2048) * 72);
 const glyphs = {};
-for (const ch of '0123456789,.$+xXMk%- ') {
+for (const ch of '0123456789,.$+xXMkK%- ') {
   const g = font.charToGlyph(ch); const t = { ha: round(g.advanceWidth * scale), x_min: round((g.xMin||0) * scale), x_max: round((g.xMax||0) * scale), o: '' };
   for (const c of g.path.commands) { const ty = c.type.toLowerCase() === 'c' ? 'b' : c.type.toLowerCase(); t.o += ty + ' ';
     if (c.x !== undefined) t.o += round(c.x * scale) + ' ' + round(c.y * scale) + ' ';

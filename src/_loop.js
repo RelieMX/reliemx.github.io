@@ -34,8 +34,13 @@ function step(dt, t) {
     placeItem(it, pS);
     const enter = sm(it.p - W2, it.p - W2 * .35, pS), leave = sm(it.p + W2 * .35, it.p + W2, pS);
     it.glyphs.forEach((gm, j) => { const n = it.glyphs.length, a = Math.min(1, Math.max(0, enter * (n + 1.5) - j)), b = Math.min(1, Math.max(0, leave * (n + 1.5) - (n - 1 - j))); const e = 1 - Math.pow(1 - a, 3), f = b * b; gm.scale.set(1, Math.max(.001, e * (1 - f)), 1); gm.position.y = (1 - e) * -it.size * .3 + f * it.size * .3; gm.rotation.y = Math.sin(t * .6 + j) * .03; });
-    it.card.material.opacity = sm(.25, .7, enter) * (1 - sm(0, .6, leave));
-    it.card.position.y = -it.size * .7 - (1 - sm(.25, .8, enter)) * it.size * .15;
+    // tarjeta: sube y se asienta con un leve rebote; luego la barra crece y la miniatura de la pieza entra girando
+    const out = 1 - sm(0, .6, leave), kc = sm(.22, .72, enter), eb = 1 + 2.2 * Math.pow(kc - 1, 3) + 1.2 * Math.pow(kc - 1, 2);
+    it.card.material.opacity = Math.min(1, kc * 1.6) * out;
+    it.cardG.position.y = it.cardY - (1 - eb) * it.size * .35 - sm(.2, 1, leave) * it.size * .25;
+    it.cardG.scale.setScalar(.94 + .06 * eb);
+    if (it.fill) { const kb = sm(.5, .95, enter), e = 1 - Math.pow(1 - kb, 3); it.fill.scale.x = Math.max(.0001, it.fillW * e); it.fill.position.x = it.fill.userData.x0 + it.fillW * e / 2; it.fill.material.opacity = out; }
+    if (it.pieza) { const kp = sm(.55, 1, enter), ep = 1 + 2.4 * Math.pow(kp - 1, 3) + 1.4 * Math.pow(kp - 1, 2); it.pieza.material.opacity = Math.min(1, kp * 2) * out; it.pieza.scale.setScalar(Math.max(.001, .55 + .45 * ep)); it.pieza.position.copy(it.pieza.userData.base); it.pieza.position.y += (1 - ep) * it.size * .2; it.pieza.rotation.z = -.05 - (1 - ep) * .25 + Math.sin(t * .7) * .008; }
   });
   const fly = flyAt(pS);
   if (!heli) {   // avioneta: cruza el cuadro anclada a la cámara, más lenta al centro para que se lea la banderola

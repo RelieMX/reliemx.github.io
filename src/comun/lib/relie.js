@@ -4,12 +4,20 @@ export async function cargarDatos(url = 'datos.json') {
   const d = await fetch(url, { cache: 'no-cache' }).then(r => r.json());
   const fill = (t, m) => (t || '').replaceAll('{v}', m ? fmt(m) : '').replaceAll('{proyecto}', d.proyecto).replaceAll('{siguiente}', String(Number(d.anio || 2026) + 1));
   const metricas = (d.metricas || []).filter(m => m && m.valor !== '' && m.valor != null).map(m => {
-    const x = { id: m.id, label: m.etiqueta, valor: Number(m.valor), fmt: m.formato || 'n' };
+    const x = { id: m.id, label: m.etiqueta, valor: Number(m.valor), fmt: m.formato || 'n', nota: m.nota ? fill(m.nota) : '', pieza: m.pieza || null };
     x.frase = [fill(m.frase, x)]; return x;
   });
   const tarjetas = Object.fromEntries(Object.entries(d.tarjetas || {}).map(([k, t]) => [k, { ...t, titulo: fill(t.titulo), texto: fill(t.texto) }]));
   return { ...d, nombre: d.proyecto, metricas, tarjetas };
 }
+
+// cifra grande de la escena: los números de seis cifras se abrevian (518,651 → 518K); la tarjeta lleva la cifra exacta
+export function fmtCorto(m) {
+  if (m.fmt === 'n' && m.valor >= 100000) return Math.floor(m.valor / 1000) + 'K';
+  return fmt(m);
+}
+// cierra la frase con punto solo si no termina ya en signo (¡…!, ¿…?)
+export const punto = t => /[.!?…]$/.test(t) ? t : t + '.';
 
 export function fmt(m) {
   if (m.fmt === 'x') return m.valor.toFixed(1) + 'x';

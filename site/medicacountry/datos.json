@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra).",
+  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra). 'nota' (opcional) es una frase corta bajo la principal; 'pieza' (opcional) muestra la miniatura de la pieza del año ({img, video}). Los % llevan barra animada; los números de 100,000 o más se abrevian en la cifra grande (518K).",
   "_fuente": "Cifras del documento 'Médica Country · Datos para el reporte anual 2026' (Drive, carpeta Reporte anual). No agregar nada que no esté ahí.",
   "proyecto": "Médica Country",
   "proyecto_voz": "Médica Country",
@@ -11,16 +11,17 @@
       "etiqueta": "Leads de clientes",
       "valor": 110,
       "formato": "n",
-      "frase": "Recibiste {v} leads de clientes",
-      "voz": "{v} leads de clientes.",
-      "genero": "m"
+      "frase": "¡{v} clientes se interesaron en {proyecto}!",
+      "voz": "¡{v} clientes interesados!",
+      "genero": "m",
+      "nota": "En siete semanas de pauta."
     },
     {
       "id": "impresiones",
-      "etiqueta": "Impresiones en Meta",
+      "etiqueta": "Impresiones",
       "valor": 557046,
       "formato": "n",
-      "frase": "Tu campaña sumó {v} impresiones",
+      "frase": "Tu proyecto se vio {v} veces",
       "voz": "{v} impresiones.",
       "genero": "f"
     },
@@ -29,9 +30,10 @@
       "etiqueta": "Citas agendadas",
       "valor": 30,
       "formato": "n",
-      "frase": "Se agendaron {v} citas",
-      "voz": "{v} citas agendadas.",
-      "genero": "f"
+      "frase": "¡Se agendaron {v} citas!",
+      "voz": "¡{v} citas agendadas!",
+      "genero": "f",
+      "nota": "11 de ellas en la semana del 23 de noviembre."
     },
     {
       "id": "lead_cita",
@@ -40,7 +42,8 @@
       "formato": "%",
       "frase": "El {v} de los leads agendó una cita",
       "voz": "El {v} de los leads agendó cita.",
-      "genero": "m"
+      "genero": "m",
+      "nota": "Más de uno de cada cuatro."
     },
     {
       "id": "costo_cita",
@@ -49,16 +52,18 @@
       "formato": "$",
       "frase": "Cada cita realizada costó {v}, contra un objetivo de $2,800",
       "voz": "Cada cita costó {v}, muy abajo del objetivo.",
-      "genero": "m"
+      "genero": "m",
+      "nota": "¡Menos de la mitad de lo previsto!"
     },
     {
       "id": "apartados",
       "etiqueta": "Apartados digitales",
       "valor": 3,
       "formato": "n",
-      "frase": "Lograste {v} apartados de origen digital",
-      "voz": "{v} apartados de origen digital.",
-      "genero": "m"
+      "frase": "¡Lograste {v} apartados de origen digital!",
+      "voz": "¡{v} apartados de origen digital!",
+      "genero": "m",
+      "nota": "El primero llegó el 27 de noviembre."
     },
     {
       "id": "valor",
@@ -67,7 +72,8 @@
       "formato": "$M",
       "frase": "Las tres unidades apartadas suman {v}",
       "voz": "{v} en unidades apartadas.",
-      "genero": "m"
+      "genero": "m",
+      "nota": "Con $19,710 de inversión en pauta."
     }
   ],
   "tarjetas": {

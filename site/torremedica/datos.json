@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra).",
+  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra). 'nota' (opcional) es una frase corta bajo la principal; 'pieza' (opcional) muestra la miniatura de la pieza del año ({img, video}). Los % llevan barra animada; los números de 100,000 o más se abrevian en la cifra grande (518K).",
   "_fuente": "Cifras del documento 'Torre Médica · Datos para el reporte anual 2026' (Drive, carpeta Reporte anual). No agregar nada que no esté ahí.",
   "proyecto": "Torre Médica Acueducto",
   "proyecto_voz": "Torre Médica Acueducto",
@@ -11,17 +11,18 @@
       "etiqueta": "Leads recibidos",
       "valor": 2446,
       "formato": "n",
-      "frase": "Recibiste {v} leads en 2026",
-      "voz": "{v} leads en el año.",
-      "genero": "m"
+      "frase": "¡Este año {v} personas preguntaron por tu torre!",
+      "voz": "¡{v} personas preguntaron por tu torre!",
+      "genero": "f",
+      "nota": "Más de 300 al mes de enero a abril."
     },
     {
       "id": "impresiones",
-      "etiqueta": "Impresiones en Meta",
+      "etiqueta": "Impresiones",
       "valor": 4.7,
       "formato": "M",
-      "frase": "Sumamos {v} de impresiones solo de enero a marzo",
-      "voz": "{v} de impresiones en el primer trimestre.",
+      "frase": "Solo de enero a marzo, tu torre se vio {v} de veces",
+      "voz": "Solo en el primer trimestre, {v} de impresiones.",
       "genero": "f"
     },
     {
@@ -29,8 +30,8 @@
       "etiqueta": "Mejor mes",
       "valor": 417,
       "formato": "n",
-      "frase": "Marzo fue el récord del año, con {v} leads",
-      "voz": "Marzo fue el récord del año, con {v} leads.",
+      "frase": "¡Marzo fue el mes récord, con {v} leads!",
+      "voz": "¡Marzo fue el mes récord, con {v} leads!",
       "genero": "m"
     },
     {
@@ -39,35 +40,43 @@
       "valor": 53,
       "formato": "n",
       "frase": "El 1 de abril llegaron {v} leads en un solo día",
-      "voz": "{v} leads en un solo día.",
-      "genero": "m"
+      "voz": "¡{v} leads en un solo día!",
+      "genero": "m",
+      "nota": "¡El día más fuerte del año!"
     },
     {
       "id": "contacto",
       "etiqueta": "Contacto",
       "valor": 78,
       "formato": "%",
-      "frase": "La reestructura de septiembre subió el contacto de 53% a {v}",
+      "frase": "Tras la reestructura de septiembre, el contacto subió de 53% a {v}",
       "voz": "El contacto subió al {v}.",
-      "genero": "m"
+      "genero": "m",
+      "nota": "¡Más leads atendidos a tiempo!"
     },
     {
       "id": "ad5",
-      "etiqueta": "Mejor pieza",
+      "etiqueta": "Pieza del año",
       "valor": 9.5,
       "formato": "%",
       "frase": "El video AD-5 llevó a cita al {v} de sus leads",
       "voz": "El video AD-5 llevó a cita al {v} de sus leads.",
-      "genero": "m"
+      "genero": "m",
+      "nota": "La pieza que mejor convirtió.",
+      "pieza": {
+        "img": "pieza-ad5.jpg",
+        "video": true
+      }
     },
     {
       "id": "apartados",
       "etiqueta": "Apartados digitales",
       "valor": 2,
       "formato": "n",
-      "frase": "Lograste {v} apartados de origen digital",
-      "voz": "{v} apartados de origen digital.",
-      "genero": "m"
+      "frase": "¡Lograste {v} apartados de origen digital!",
+      "voz": "¡{v} apartados de origen digital!",
+      "genero": "m",
+      "nota": "Uno de ellos, con 3 espacios."
     }
   ],
   "tarjetas": {

@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra).",
+  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra). 'nota' (opcional) es una frase corta bajo la principal; 'pieza' (opcional) muestra la miniatura de la pieza del año ({img, video}). Los % llevan barra animada; los números de 100,000 o más se abrevian en la cifra grande (518K).",
   "_fuente": "Cifras del documento 'Lázaro · Datos para el reporte anual 2026' (Drive, carpeta Reporte anual). No agregar nada que no esté ahí.",
   "proyecto": "Lázaro",
   "proyecto_voz": "Lázaro",
@@ -11,34 +11,36 @@
       "etiqueta": "Leads recibidos",
       "valor": 219,
       "formato": "n",
-      "frase": "Recibiste {v} leads desde el lanzamiento",
-      "voz": "{v} leads desde el lanzamiento.",
-      "genero": "m"
+      "frase": "¡{v} personas preguntaron por {proyecto} desde el lanzamiento!",
+      "voz": "¡{v} personas interesadas desde el lanzamiento!",
+      "genero": "f",
+      "nota": "Del 27 de octubre al 11 de diciembre."
     },
     {
       "id": "semana",
-      "etiqueta": "Semana de lanzamiento",
+      "etiqueta": "Semana récord",
       "valor": 45,
       "formato": "n",
-      "frase": "La semana de lanzamiento fue el récord, con {v} leads",
-      "voz": "La semana de lanzamiento fue el récord, con {v} leads.",
+      "frase": "¡La semana de lanzamiento fue récord, con {v} leads!",
+      "voz": "¡La semana de lanzamiento fue récord, con {v} leads!",
       "genero": "m"
     },
     {
       "id": "plan",
-      "etiqueta": "Leads contra el plan",
+      "etiqueta": "Contra el plan",
       "valor": 1.2,
       "formato": "x",
-      "frase": "El primer mes cerró con {v} los leads del plan",
-      "voz": "El primer mes cerró con {v} veces los leads del plan.",
-      "genero": "m"
+      "frase": "¡Tu primer mes cerró con {v} los leads del plan!",
+      "voz": "¡El primer mes cerró con {v} veces los leads del plan!",
+      "genero": "m",
+      "nota": "¡Por encima de lo planeado!"
     },
     {
       "id": "impresiones",
       "etiqueta": "Impresiones",
       "valor": 212694,
       "formato": "n",
-      "frase": "Tu campaña sumó {v} impresiones",
+      "frase": "Tu campaña se vio {v} veces",
       "voz": "{v} impresiones.",
       "genero": "f"
     },
@@ -49,25 +51,32 @@
       "formato": "$",
       "frase": "Cada lead costó {v}, abajo del plan de $300",
       "voz": "Cada lead costó {v}, abajo del plan.",
-      "genero": "m"
+      "genero": "m",
+      "nota": "¡26% menos de lo previsto!"
     },
     {
       "id": "carrusel",
-      "etiqueta": "Mejor pieza",
+      "etiqueta": "Pieza del año",
       "valor": 101,
       "formato": "n",
-      "frase": "El carrusel trajo {v} leads, más de la mitad",
+      "frase": "El carrusel fue la pieza del año: trajo {v} leads",
       "voz": "El carrusel trajo {v} leads.",
-      "genero": "m"
+      "genero": "m",
+      "nota": "Más de la mitad de los leads.",
+      "pieza": {
+        "img": "pieza-carrusel.jpg",
+        "video": false
+      }
     },
     {
       "id": "avance",
       "etiqueta": "Avance de venta",
       "valor": 40,
       "formato": "%",
-      "frase": "El desarrollo llegó a {v} vendido: 19 de 48 unidades",
-      "voz": "{v} del desarrollo vendido.",
-      "genero": "m"
+      "frase": "{proyecto} ya va en {v} vendido",
+      "voz": "{proyecto} ya va en {v} vendido.",
+      "genero": "m",
+      "nota": "19 de 48 unidades."
     }
   ],
   "tarjetas": {

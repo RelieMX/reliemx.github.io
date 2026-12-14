@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra).",
+  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra). 'nota' (opcional) es una frase corta bajo la principal; 'pieza' (opcional) muestra la miniatura de la pieza del año ({img, video}). Los % llevan barra animada; los números de 100,000 o más se abrevian en la cifra grande (518K).",
   "_fuente": "Cifras del documento 'Palmares · Datos para el reporte anual 2026' (Drive, carpeta Reporte anual). No agregar nada que no esté ahí.",
   "proyecto": "Residencial Palmares",
   "proyecto_voz": "Residencial Palmares",
@@ -11,16 +11,17 @@
       "etiqueta": "Leads recibidos",
       "valor": 110,
       "formato": "n",
-      "frase": "Recibiste {v} leads de formulario de Meta",
-      "voz": "{v} leads de formulario.",
-      "genero": "m"
+      "frase": "¡{v} personas pidieron información de {proyecto}!",
+      "voz": "¡{v} personas pidieron información!",
+      "genero": "f",
+      "nota": "Todas por formulario digital."
     },
     {
       "id": "impresiones",
       "etiqueta": "Impresiones",
       "valor": 518651,
       "formato": "n",
-      "frase": "Tu campaña sumó {v} impresiones",
+      "frase": "Tu privada se vio {v} veces",
       "voz": "{v} impresiones.",
       "genero": "f"
     },
@@ -29,45 +30,54 @@
       "etiqueta": "Contacto",
       "valor": 92,
       "formato": "%",
-      "frase": "Llegamos al {v} de los leads con primer toque",
-      "voz": "Contactamos al {v} de los leads.",
-      "genero": "m"
+      "frase": "¡Llegamos al {v} de los leads en el primer toque!",
+      "voz": "¡Contactamos al {v} de los leads!",
+      "genero": "m",
+      "nota": "Antes, 59.7%."
     },
     {
       "id": "visitas",
       "etiqueta": "Visitas",
       "valor": 4,
       "formato": "n",
-      "frase": "Recibiste {v} visitas en 57 días, contra 7 en nueve meses",
-      "voz": "{v} visitas en cincuenta y siete días.",
-      "genero": "f"
+      "frase": "¡{v} visitas en solo 57 días!",
+      "voz": "¡{v} visitas en cincuenta y siete días!",
+      "genero": "f",
+      "nota": "Antes, 7 en nueve meses."
     },
     {
       "id": "lead_visita",
       "etiqueta": "Lead a visita",
       "valor": 3.7,
       "formato": "%",
-      "frase": "La conversión de lead a visita pasó de 1.0% a {v}",
+      "frase": "Tu conversión de lead a visita pasó de 1.0% a {v}",
       "voz": "La conversión a visita pasó del uno al {v}.",
-      "genero": "m"
+      "genero": "m",
+      "nota": "¡Casi cuatro veces más!"
     },
     {
       "id": "dron",
-      "etiqueta": "Mejor pieza",
+      "etiqueta": "Pieza del año",
       "valor": 56,
       "formato": "n",
-      "frase": "El video con dron trajo {v} leads",
+      "frase": "El video con dron fue la pieza del año: trajo {v} leads",
       "voz": "El video con dron trajo {v} leads.",
-      "genero": "m"
+      "genero": "m",
+      "nota": "205,942 impresiones.",
+      "pieza": {
+        "img": "pieza-dron.jpg",
+        "video": true
+      }
     },
     {
       "id": "terrenos",
       "etiqueta": "Terrenos vendidos",
       "valor": 13,
       "formato": "n",
-      "frase": "El desarrollo lleva {v} de 20 terrenos vendidos",
-      "voz": "{v} de veinte terrenos vendidos.",
-      "genero": "m"
+      "frase": "¡{v} de 20 terrenos ya están vendidos!",
+      "voz": "¡{v} de veinte terrenos vendidos!",
+      "genero": "m",
+      "nota": "Quedan 6 disponibles."
     }
   ],
   "tarjetas": {

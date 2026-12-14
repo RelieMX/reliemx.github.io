@@ -166,7 +166,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from './lib/RoomEnvironment.js';
 import { FontLoader } from './lib/FontLoader.js';
 import { TextGeometry } from './lib/TextGeometry.js';
-import { cargarDatos, fmt, textCanvas, fit, reduced } from './lib/relie.js';
+import { cargarDatos, fmt, fmtCorto, punto, textCanvas, fit, reduced } from './lib/relie.js';
 
 {
 // ---------- Datos del proyecto (datos.json, junto a este index.html) ----------
@@ -802,41 +802,84 @@ function pose(p, pos, look) {
 // tantas cifras como haya en datos.json (máx. 8), repartidas entre p = .2 y p = .7
 const DATA = CLIENTE.metricas.slice(0, 8).map((m, i, a) => ({ id: m.id, p: a.length > 1 ? .2 + i * .5 / (a.length - 1) : .45, depth: i % 2 ? 30 : 9, y: i % 2 ? .24 : .02, dir: i % 2 ? -1 : 1 }));
 const W2 = .052;   // medio ancho de la ventana de vida en scroll
-// las cifras alternan tarjeta blanca / tarjeta roja con texto blanco en negrita; la cifra es roja (sobre el cielo se lee mejor)
-// salvo con ESC.rojaCerca, donde la cifra cercana cae sobre ladrillo y va blanca
-const mbm = c => new THREE.MeshBasicMaterial({ color: c, toneMapped: false, side: THREE.DoubleSide });
-const numMat = [mbm(0xBE285D), mbm(0x7E1538)];   // [cielo, sobre ladrillo: vino profundo que se lee sobre fachada y cielo]
-function cardTex(m, roja) {
-  const CH = 440;
-  return tex(textCanvas(1200, CH, (g, w, h) => {
+// las cifras alternan tarjeta blanca / tarjeta roja con texto blanco en negrita; la cifra en rojo de marca
+// van siempre encima de la escena (depthTest false): ni el edificio las tapa ni parpadean al cruzarse con la tarjeta
+const mbm = c => new THREE.MeshBasicMaterial({ color: c, toneMapped: false, side: THREE.DoubleSide, depthTest: false, depthWrite: false });
+const numMat = [mbm(0xBE285D), mbm(0xFFFFFF)];   // blanca solo con ESC.rojaCerca, cuando la cifra cercana cae sobre la fachada de ladrillo
+// reparte la frase en renglones parejos: busca el ancho más angosto que no agregue renglones (sin palabras sueltas)
+function lineas(g, txt, maxW) {
+  const words = txt.split(' ');
+  const wrap = W => { const out = []; let line = ''; for (const wd of words) { const t = line ? line + ' ' + wd : wd; if (line && g.measureText(t).width > W) { out.push(line); line = wd; } else line = t; } out.push(line); return out; };
+  const base = wrap(maxW); if (base.length < 2) return base;
+  let lo = maxW * .4, hi = maxW;
+  for (let k = 0; k < 18; k++) { const mid = (lo + hi) / 2; if (wrap(mid).length > base.length) lo = mid; else hi = mid; }
+  return wrap(hi);
+}
+// tarjeta: etiqueta, frase, nota opcional y riel de la barra (si es porcentaje); la barra que crece es una malla aparte
+function cardTex(m, roja, conPieza) {
+  const W = 1200, P = 56, FS = 66, LH = 80, maxW = W - P * 2 - (conPieza ? 250 : 120);
+  const c = document.createElement('canvas').getContext('2d'); c.font = `${roja ? 700 : 400} ${FS}px "Playfair Display"`;
+  const L = lineas(c, punto(m.frase.join('')), maxW);
+  const yTxt = 190, yEnd = yTxt + (L.length - 1) * LH;
+  const yNota = m.nota ? yEnd + 66 : yEnd, yBar = (m.nota ? yNota : yEnd) + 62, bar = m.fmt === '%';
+  const H = Math.round((bar ? yBar + 18 : (m.nota ? yNota : yEnd)) + 74);
+  const can = textCanvas(W, H, (g, w, h) => {
     g.fillStyle = roja ? ACC : '#fff'; g.fillRect(0, 0, w, h);
-    g.fillStyle = roja ? '#fff' : ACC; g.fillRect(48, 76, 50, 4);
-    g.font = `${roja ? 600 : 500} 32px Poppins`; g.fillText(m.label.toUpperCase().split('').join(String.fromCharCode(8202, 8202)), 118, 89);
-    g.fillStyle = roja ? '#fff' : INK; g.font = `${roja ? 700 : 400} 70px "Playfair Display"`;
-    const words = m.frase.join('').split(' '); let line = '', y = 200;
-    for (const wd of words) { const t = line ? line + ' ' + wd : wd; if (g.measureText(t).width > w - 250) { g.fillText(line, 48, y); line = wd; y += 84; } else line = t; }
-    g.fillText(line + '.', 48, y);
+    g.fillStyle = roja ? '#fff' : ACC; g.fillRect(P, 78, 50, 4);
+    g.font = `${roja ? 600 : 500} 30px Poppins`; g.fillText(m.label.toUpperCase().split('').join(String.fromCharCode(8202, 8202)), P + 68, 90);
+    g.fillStyle = roja ? '#fff' : INK; g.font = `${roja ? 700 : 400} ${FS}px "Playfair Display"`;
+    L.forEach((t, i) => g.fillText(t, P, yTxt + i * LH));
+    if (m.nota) { g.font = `500 32px Poppins`; g.fillStyle = roja ? 'rgba(255,255,255,.86)' : ACC; g.fillText(m.nota, P, yNota); }
+    if (bar) { g.fillStyle = roja ? 'rgba(255,255,255,.25)' : 'rgba(190,40,93,.14)'; g.fillRect(P, yBar - 9, maxW, 18); }
     const lg = roja ? logoW : logoK;
-    if (lg) { const lh = 100, lw = lh * lg.width / lg.height; g.drawImage(lg, w - lw - 40, h - lh - 32, lw, lh); }
+    if (lg) { const lh = 92, lw = lh * lg.width / lg.height; g.drawImage(lg, w - lw - 36, h - lh - 26, lw, lh); }
+  });
+  return { tex: tex(can), H, bar: bar ? { x: P, y: yBar, w: maxW, h: 18 } : null };
+}
+// miniatura de la pieza del año: esquinas redondeadas, borde blanco fino y botón de reproducir si es video
+function piezaTex(img, video) {
+  const iw = 520, ih = Math.round(iw * img.height / img.width), B = 12, R = 30;
+  return tex(textCanvas(iw + B * 2, ih + B * 2, (g, w, h) => {
+    const rr = (x, y, ww, hh, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + ww, y, x + ww, y + hh, r); g.arcTo(x + ww, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + ww, y, r); g.closePath(); };
+    rr(0, 0, w, h, R + B); g.fillStyle = '#fff'; g.fill();
+    g.save(); rr(B, B, iw, ih, R); g.clip(); g.drawImage(img, B, B, iw, ih); g.restore();
+    if (video) {
+      const cx = w / 2, cy = h / 2, r = 62; g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+      g.fillStyle = ACC; g.beginPath(); g.moveTo(cx - 18, cy - 28); g.lineTo(cx + 30, cy); g.lineTo(cx - 18, cy + 28); g.closePath(); g.fill();
+    }
   }));
 }
+const piezaImgs = Object.fromEntries(await Promise.all(CLIENTE.metricas.filter(m => m.pieza).map(async m => [m.id, await loadImg(m.pieza.img)])));
 const items = DATA.map((d, i) => {
   const m = M[d.id], size = d.depth > 15 ? 2.4 : .95, roja = (i + (ESC.rojaCerca ? 1 : 0)) % 2;   // rojaCerca: la cifra cercana (sobre la fachada) va en tarjeta roja
   const g = new THREE.Group(); scene.add(g);
   const holder = new THREE.Group(); g.add(holder); const glyphs = []; let x = 0;
-  for (const ch of fmt(m)) {
+  for (const ch of fmtCorto(m)) {
     const geo = new THREE.ShapeGeometry(pf.generateShapes(ch, size), 10);
-    const mesh = new THREE.Mesh(geo, numMat[roja && ESC.rojaCerca ? 1 : 0]); mesh.position.x = x; holder.add(mesh); glyphs.push(mesh);
+    const mesh = new THREE.Mesh(geo, numMat[roja && ESC.rojaCerca ? 1 : 0]); mesh.position.x = x; mesh.renderOrder = 13; holder.add(mesh); glyphs.push(mesh);
     x += (pf.data.glyphs[ch]?.ha || 600) / pf.data.resolution * size;
   }
-  holder.position.set(-x / 2, 0, 0);
-  const cw = size * 3.1, card = new THREE.Mesh(new THREE.PlaneGeometry(cw, cw * 440 / 1200), new THREE.MeshBasicMaterial({ map: cardTex(m, roja), toneMapped: false, transparent: true }));
-  card.position.set(0, -size * .7, 0); g.add(card);
+  holder.position.set(-x / 2, 0, size * .06);   // la cifra va un poco más cerca de la cámara que la tarjeta: sin parpadeo al cruzarse
+  const pImg = piezaImgs[d.id], ct = cardTex(m, roja, !!pImg), cw = size * 3.1, ch = cw * ct.H / 1200, top = -size * .3;
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(cw, ch), new THREE.MeshBasicMaterial({ map: ct.tex, toneMapped: false, transparent: true, depthWrite: false, depthTest: false }));
+  card.renderOrder = 10; const cardG = new THREE.Group(); cardG.position.set(0, top - ch / 2, 0); cardG.add(card); g.add(cardG);
+  let fill = null, fillW = 0;
+  if (ct.bar) {   // barra que crece hasta el porcentaje
+    const k = cw / 1200; fillW = ct.bar.w * k * Math.min(1, m.valor / 100);
+    fill = new THREE.Mesh(new THREE.PlaneGeometry(1, ct.bar.h * k), new THREE.MeshBasicMaterial({ color: roja ? 0xffffff : 0xBE285D, toneMapped: false, transparent: true, depthWrite: false, depthTest: false }));
+    fill.renderOrder = 11; fill.userData.x0 = -cw / 2 + ct.bar.x * k; fill.position.set(fill.userData.x0, ch / 2 - ct.bar.y * k, size * .01); cardG.add(fill);
+  }
+  let pieza = null;
+  if (pImg) {   // miniatura a la derecha, montada sobre el borde de la tarjeta
+    const pw = size * .95, ph = pw * (pImg.height + 24 * pImg.height / 520) / (pImg.width + 24);
+    pieza = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshBasicMaterial({ map: piezaTex(pImg, m.pieza.video), toneMapped: false, transparent: true, depthWrite: false, depthTest: false }));
+    pieza.renderOrder = 12; pieza.userData.base = new THREE.Vector3(cw / 2 - pw * .42, top - ch * .42, size * .03); cardG.parent.add(pieza);
+  }
   // orientación fija en el mundo: de frente al dron en su momento central
   const pp = new THREE.Vector3(), lk = new THREE.Vector3(); pose(d.p, pp, lk);
   const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(pp, lk, new THREE.Vector3(0, 1, 0)));
   g.quaternion.copy(q);
-  return { ...d, m, g, glyphs, card, size, width: x };
+  return { ...d, m, g, glyphs, card, cardG, cardY: top - ch / 2, fill, fillW, pieza, size, width: x };
 });
 const camF = new THREE.Vector3(), camR = new THREE.Vector3(), camU = new THREE.Vector3(), pp = new THREE.Vector3(), lk = new THREE.Vector3(), mtx = new THREE.Matrix4();
 function placeItem(it, p) {
@@ -854,7 +897,7 @@ const capEl = document.getElementById('cap'), capK = document.getElementById('ca
 const TJ = CLIENTE.tarjetas, tj = (k, p) => TJ[k] ? [[p, TJ[k].capitulo, TJ[k].titulo, TJ[k].texto]] : [];
 const story = [
   ...tj('entrada', 0), ...tj('inicio', .1),
-  ...DATA.map(d => [d.p - W2 * .8, M[d.id].label, fmt(M[d.id]) + ' · ' + M[d.id].label, M[d.id].frase.join('') + '.', M[d.id]]),
+  ...DATA.map(d => [d.p - W2 * .8, M[d.id].label, fmt(M[d.id]) + ' · ' + M[d.id].label, punto(M[d.id].frase.join('')), M[d.id]]),
   ...tj('final', .8), ...tj('cierre', .88),
 ];
 const rail = document.getElementById('rail');
@@ -909,8 +952,13 @@ function step(dt, t) {
     placeItem(it, pS);
     const enter = sm(it.p - W2, it.p - W2 * .35, pS), leave = sm(it.p + W2 * .35, it.p + W2, pS);
     it.glyphs.forEach((gm, j) => { const n = it.glyphs.length, a = Math.min(1, Math.max(0, enter * (n + 1.5) - j)), b = Math.min(1, Math.max(0, leave * (n + 1.5) - (n - 1 - j))); const e = 1 - Math.pow(1 - a, 3), f = b * b; gm.scale.set(1, Math.max(.001, e * (1 - f)), 1); gm.position.y = (1 - e) * -it.size * .3 + f * it.size * .3; gm.rotation.y = Math.sin(t * .6 + j) * .03; });
-    it.card.material.opacity = sm(.25, .7, enter) * (1 - sm(0, .6, leave));
-    it.card.position.y = -it.size * .7 - (1 - sm(.25, .8, enter)) * it.size * .15;
+    // tarjeta: sube y se asienta con un leve rebote; luego la barra crece y la miniatura de la pieza entra girando
+    const out = 1 - sm(0, .6, leave), kc = sm(.22, .72, enter), eb = 1 + 2.2 * Math.pow(kc - 1, 3) + 1.2 * Math.pow(kc - 1, 2);
+    it.card.material.opacity = Math.min(1, kc * 1.6) * out;
+    it.cardG.position.y = it.cardY - (1 - eb) * it.size * .35 - sm(.2, 1, leave) * it.size * .25;
+    it.cardG.scale.setScalar(.94 + .06 * eb);
+    if (it.fill) { const kb = sm(.5, .95, enter), e = 1 - Math.pow(1 - kb, 3); it.fill.scale.x = Math.max(.0001, it.fillW * e); it.fill.position.x = it.fill.userData.x0 + it.fillW * e / 2; it.fill.material.opacity = out; }
+    if (it.pieza) { const kp = sm(.55, 1, enter), ep = 1 + 2.4 * Math.pow(kp - 1, 3) + 1.4 * Math.pow(kp - 1, 2); it.pieza.material.opacity = Math.min(1, kp * 2) * out; it.pieza.scale.setScalar(Math.max(.001, .55 + .45 * ep)); it.pieza.position.copy(it.pieza.userData.base); it.pieza.position.y += (1 - ep) * it.size * .2; it.pieza.rotation.z = -.05 - (1 - ep) * .25 + Math.sin(t * .7) * .008; }
   });
   const fly = flyAt(pS);
   if (!heli) {   // avioneta: cruza el cuadro anclada a la cámara, más lenta al centro para que se lea la banderola

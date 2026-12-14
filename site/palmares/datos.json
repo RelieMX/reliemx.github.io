@@ -1,5 +1,6 @@
 {
   "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra).",
+  "_fuente": "Cifras del documento 'Palmares · Datos para el reporte anual 2026' (Drive, carpeta Reporte anual). No agregar nada que no esté ahí.",
   "proyecto": "Residencial Palmares",
   "proyecto_voz": "Residencial Palmares",
   "anio": 2026,
@@ -7,56 +8,65 @@
   "metricas": [
     {
       "id": "leads",
-      "etiqueta": "Leads generados",
-      "valor": 4812,
+      "etiqueta": "Leads recibidos",
+      "valor": 110,
       "formato": "n",
-      "frase": "Reconectamos con {v} personas interesadas en tu desarrollo",
-      "voz": "{v} personas interesadas en tu desarrollo.",
-      "genero": "f"
-    },
-    {
-      "id": "citas",
-      "etiqueta": "Citas agendadas",
-      "valor": 612,
-      "formato": "n",
-      "frase": "Recibimos {v} citas agendadas por tu equipo",
-      "voz": "{v} citas agendadas.",
-      "genero": "f"
-    },
-    {
-      "id": "visitas",
-      "etiqueta": "Visitas a showroom",
-      "valor": 388,
-      "formato": "n",
-      "frase": "Recorrieron tu showroom {v} familias",
-      "voz": "{v} familias en tu showroom.",
-      "genero": "f"
-    },
-    {
-      "id": "ventas",
-      "etiqueta": "Ventas cerradas",
-      "valor": 74,
-      "formato": "n",
-      "frase": "Resultado: {v} unidades vendidas",
-      "voz": "{v} unidades vendidas.",
-      "genero": "f"
-    },
-    {
-      "id": "roi",
-      "etiqueta": "Retorno de inversión",
-      "valor": 6.8,
-      "formato": "x",
-      "frase": "Retornaste {v} veces tu inversión en pauta",
-      "voz": "{v} veces tu inversión.",
+      "frase": "Recibiste {v} leads de formulario de Meta",
+      "voz": "{v} leads de formulario.",
       "genero": "m"
     },
     {
-      "id": "alcance",
-      "etiqueta": "Alcance en redes",
-      "valor": 1.9,
-      "formato": "M",
-      "frase": "Rebasamos {v} de personas alcanzadas",
-      "voz": "{v} de personas alcanzadas.",
+      "id": "impresiones",
+      "etiqueta": "Impresiones",
+      "valor": 518651,
+      "formato": "n",
+      "frase": "Tu campaña sumó {v} impresiones",
+      "voz": "{v} impresiones.",
+      "genero": "f"
+    },
+    {
+      "id": "contacto",
+      "etiqueta": "Contacto",
+      "valor": 92,
+      "formato": "%",
+      "frase": "Llegamos al {v} de los leads con primer toque",
+      "voz": "Contactamos al {v} de los leads.",
+      "genero": "m"
+    },
+    {
+      "id": "visitas",
+      "etiqueta": "Visitas",
+      "valor": 4,
+      "formato": "n",
+      "frase": "Recibiste {v} visitas en 57 días, contra 7 en nueve meses",
+      "voz": "{v} visitas en cincuenta y siete días.",
+      "genero": "f"
+    },
+    {
+      "id": "lead_visita",
+      "etiqueta": "Lead a visita",
+      "valor": 3.7,
+      "formato": "%",
+      "frase": "La conversión de lead a visita pasó de 1.0% a {v}",
+      "voz": "La conversión a visita pasó del uno al {v}.",
+      "genero": "m"
+    },
+    {
+      "id": "dron",
+      "etiqueta": "Mejor pieza",
+      "valor": 56,
+      "formato": "n",
+      "frase": "El video con dron trajo {v} leads",
+      "voz": "El video con dron trajo {v} leads.",
+      "genero": "m"
+    },
+    {
+      "id": "terrenos",
+      "etiqueta": "Terrenos vendidos",
+      "valor": 13,
+      "formato": "n",
+      "frase": "El desarrollo lleva {v} de 20 terrenos vendidos",
+      "voz": "{v} de veinte terrenos vendidos.",
       "genero": "m"
     }
   ],
@@ -64,11 +74,11 @@
     "entrada": {
       "capitulo": "Entrada",
       "titulo": "Bienvenido a tu 2026",
-      "texto": "Empezamos en los terrenos de {proyecto}."
+      "texto": "Desde el 14 de octubre, en los terrenos de {proyecto}."
     },
     "inicio": {
       "capitulo": "Lotes",
-      "titulo": "Cada casa, un mes de trabajo juntos",
+      "titulo": "Casa a casa, lo que logramos juntos",
       "texto": "Estrategia, creatividad, operación y ventas en una misma dirección."
     },
     "final": {

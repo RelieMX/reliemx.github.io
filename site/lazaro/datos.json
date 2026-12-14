@@ -1,5 +1,6 @@
 {
   "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra).",
+  "_fuente": "Cifras del documento 'Lázaro · Datos para el reporte anual 2026' (Drive, carpeta Reporte anual). No agregar nada que no esté ahí.",
   "proyecto": "Lázaro",
   "proyecto_voz": "Lázaro",
   "anio": 2026,
@@ -7,56 +8,65 @@
   "metricas": [
     {
       "id": "leads",
-      "etiqueta": "Leads generados",
-      "valor": 4812,
+      "etiqueta": "Leads recibidos",
+      "valor": 219,
       "formato": "n",
-      "frase": "Reconectamos con {v} personas interesadas en tu desarrollo",
-      "voz": "{v} personas interesadas en tu desarrollo.",
-      "genero": "f"
-    },
-    {
-      "id": "citas",
-      "etiqueta": "Citas agendadas",
-      "valor": 612,
-      "formato": "n",
-      "frase": "Recibimos {v} citas agendadas por tu equipo",
-      "voz": "{v} citas agendadas.",
-      "genero": "f"
-    },
-    {
-      "id": "visitas",
-      "etiqueta": "Visitas a showroom",
-      "valor": 388,
-      "formato": "n",
-      "frase": "Recorrieron tu showroom {v} familias",
-      "voz": "{v} familias en tu showroom.",
-      "genero": "f"
-    },
-    {
-      "id": "ventas",
-      "etiqueta": "Ventas cerradas",
-      "valor": 74,
-      "formato": "n",
-      "frase": "Resultado: {v} unidades vendidas",
-      "voz": "{v} unidades vendidas.",
-      "genero": "f"
-    },
-    {
-      "id": "roi",
-      "etiqueta": "Retorno de inversión",
-      "valor": 6.8,
-      "formato": "x",
-      "frase": "Retornaste {v} veces tu inversión en pauta",
-      "voz": "{v} veces tu inversión.",
+      "frase": "Recibiste {v} leads desde el lanzamiento",
+      "voz": "{v} leads desde el lanzamiento.",
       "genero": "m"
     },
     {
-      "id": "alcance",
-      "etiqueta": "Alcance en redes",
-      "valor": 1.9,
-      "formato": "M",
-      "frase": "Rebasamos {v} de personas alcanzadas",
-      "voz": "{v} de personas alcanzadas.",
+      "id": "semana",
+      "etiqueta": "Semana de lanzamiento",
+      "valor": 45,
+      "formato": "n",
+      "frase": "La semana de lanzamiento fue el récord, con {v} leads",
+      "voz": "La semana de lanzamiento fue el récord, con {v} leads.",
+      "genero": "m"
+    },
+    {
+      "id": "plan",
+      "etiqueta": "Leads contra el plan",
+      "valor": 1.2,
+      "formato": "x",
+      "frase": "El primer mes cerró con {v} los leads del plan",
+      "voz": "El primer mes cerró con {v} veces los leads del plan.",
+      "genero": "m"
+    },
+    {
+      "id": "impresiones",
+      "etiqueta": "Impresiones",
+      "valor": 212694,
+      "formato": "n",
+      "frase": "Tu campaña sumó {v} impresiones",
+      "voz": "{v} impresiones.",
+      "genero": "f"
+    },
+    {
+      "id": "cpl",
+      "etiqueta": "Costo por lead",
+      "valor": 222,
+      "formato": "$",
+      "frase": "Cada lead costó {v}, abajo del plan de $300",
+      "voz": "Cada lead costó {v}, abajo del plan.",
+      "genero": "m"
+    },
+    {
+      "id": "carrusel",
+      "etiqueta": "Mejor pieza",
+      "valor": 101,
+      "formato": "n",
+      "frase": "El carrusel trajo {v} leads, más de la mitad",
+      "voz": "El carrusel trajo {v} leads.",
+      "genero": "m"
+    },
+    {
+      "id": "avance",
+      "etiqueta": "Avance de venta",
+      "valor": 40,
+      "formato": "%",
+      "frase": "El desarrollo llegó a {v} vendido: 19 de 48 unidades",
+      "voz": "{v} del desarrollo vendido.",
       "genero": "m"
     }
   ],
@@ -64,11 +74,11 @@
     "entrada": {
       "capitulo": "Entrada",
       "titulo": "Bienvenido a tu 2026",
-      "texto": "Empezamos en la obra de {proyecto}."
+      "texto": "Desde el lanzamiento del 27 de octubre, en la obra de {proyecto}."
     },
     "inicio": {
       "capitulo": "Basamento",
-      "titulo": "Cada nivel, un mes de trabajo juntos",
+      "titulo": "Nivel a nivel, lo que logramos juntos",
       "texto": "Estrategia, creatividad, operación y ventas en una misma dirección."
     },
     "final": {

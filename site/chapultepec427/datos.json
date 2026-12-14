@@ -1,6 +1,6 @@
 {
-  "_estado": "CIFRAS DE EJEMPLO: se reemplazan con el Excel de resultados (no publicar al cliente así).",
   "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra).",
+  "_fuente": "Cifras del documento 'Chapultepec 427 · Datos para el reporte anual 2026' (Drive, carpeta Reporte anual). No agregar nada que no esté ahí.",
   "proyecto": "Chapultepec 427",
   "proyecto_voz": "Chapultepec cuatro veintisiete",
   "anio": 2026,
@@ -8,56 +8,65 @@
   "metricas": [
     {
       "id": "leads",
-      "etiqueta": "Leads generados",
-      "valor": 4812,
+      "etiqueta": "Leads recibidos",
+      "valor": 989,
       "formato": "n",
-      "frase": "Reconectamos con {v} personas interesadas en tu desarrollo",
-      "voz": "{v} personas interesadas en tu desarrollo.",
+      "frase": "Recibiste {v} leads desde el 14 de agosto",
+      "voz": "{v} leads desde agosto.",
+      "genero": "m"
+    },
+    {
+      "id": "impresiones",
+      "etiqueta": "Impresiones en Meta",
+      "valor": 7.2,
+      "formato": "M",
+      "frase": "Tu proyecto sumó {v} de impresiones en Meta",
+      "voz": "{v} de impresiones en Meta.",
       "genero": "f"
     },
     {
       "id": "citas",
-      "etiqueta": "Citas agendadas",
-      "valor": 612,
+      "etiqueta": "Citas",
+      "valor": 46,
       "formato": "n",
-      "frase": "Recibimos {v} citas agendadas por tu equipo",
+      "frase": "Se agendaron {v} citas con todos los canales",
       "voz": "{v} citas agendadas.",
       "genero": "f"
     },
     {
       "id": "visitas",
-      "etiqueta": "Visitas a showroom",
-      "valor": 388,
+      "etiqueta": "Visitas",
+      "valor": 21,
       "formato": "n",
-      "frase": "Recorrieron tu showroom {v} familias",
-      "voz": "{v} familias en tu showroom.",
+      "frase": "Recibiste {v} visitas al desarrollo",
+      "voz": "{v} visitas al desarrollo.",
       "genero": "f"
     },
     {
-      "id": "ventas",
-      "etiqueta": "Ventas cerradas",
-      "valor": 74,
+      "id": "pieza",
+      "etiqueta": "Pieza del año",
+      "valor": 224,
       "formato": "n",
-      "frase": "Resultado: {v} unidades vendidas",
-      "voz": "{v} unidades vendidas.",
-      "genero": "f"
-    },
-    {
-      "id": "roi",
-      "etiqueta": "Retorno de inversión",
-      "valor": 6.8,
-      "formato": "x",
-      "frase": "Retornaste {v} veces tu inversión en pauta",
-      "voz": "{v} veces tu inversión.",
+      "frase": "El Arte 3 de agosto trajo {v} leads",
+      "voz": "La pieza del año, el Arte 3, trajo {v} leads.",
       "genero": "m"
     },
     {
-      "id": "alcance",
-      "etiqueta": "Alcance en redes",
-      "valor": 1.9,
-      "formato": "M",
-      "frase": "Rebasamos {v} de personas alcanzadas",
-      "voz": "{v} de personas alcanzadas.",
+      "id": "ventas",
+      "etiqueta": "Ventas digitales",
+      "valor": 2,
+      "formato": "n",
+      "frase": "Cerraste {v} ventas de origen digital, por Instagram",
+      "voz": "{v} ventas de origen digital.",
+      "genero": "f"
+    },
+    {
+      "id": "avance",
+      "etiqueta": "Avance de venta",
+      "valor": 45,
+      "formato": "%",
+      "frase": "El desarrollo llegó a {v} vendido: 101 de 224 unidades",
+      "voz": "{v} del desarrollo vendido.",
       "genero": "m"
     }
   ],
@@ -65,11 +74,11 @@
     "entrada": {
       "capitulo": "Entrada",
       "titulo": "Bienvenido a tu 2026",
-      "texto": "Empezamos en la obra de {proyecto}."
+      "texto": "Del teaser del 13 de julio al 10 de diciembre, en la obra de {proyecto}."
     },
     "inicio": {
       "capitulo": "Podio",
-      "titulo": "Cada nivel, un mes de trabajo juntos",
+      "titulo": "Nivel a nivel, lo que logramos juntos",
       "texto": "Estrategia, creatividad, operación y ventas en una misma dirección."
     },
     "final": {

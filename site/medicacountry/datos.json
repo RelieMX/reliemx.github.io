@@ -1,5 +1,6 @@
 {
   "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra).",
+  "_fuente": "Cifras del documento 'Médica Country · Datos para el reporte anual 2026' (Drive, carpeta Reporte anual). No agregar nada que no esté ahí.",
   "proyecto": "Médica Country",
   "proyecto_voz": "Médica Country",
   "anio": 2026,
@@ -7,56 +8,65 @@
   "metricas": [
     {
       "id": "leads",
-      "etiqueta": "Leads generados",
-      "valor": 4812,
+      "etiqueta": "Leads de clientes",
+      "valor": 110,
       "formato": "n",
-      "frase": "Reconectamos con {v} personas interesadas en tu desarrollo",
-      "voz": "{v} personas interesadas en tu desarrollo.",
+      "frase": "Recibiste {v} leads de clientes",
+      "voz": "{v} leads de clientes.",
+      "genero": "m"
+    },
+    {
+      "id": "impresiones",
+      "etiqueta": "Impresiones en Meta",
+      "valor": 557046,
+      "formato": "n",
+      "frase": "Tu campaña sumó {v} impresiones",
+      "voz": "{v} impresiones.",
       "genero": "f"
     },
     {
       "id": "citas",
       "etiqueta": "Citas agendadas",
-      "valor": 612,
+      "valor": 30,
       "formato": "n",
-      "frase": "Recibimos {v} citas agendadas por tu equipo",
+      "frase": "Se agendaron {v} citas",
       "voz": "{v} citas agendadas.",
       "genero": "f"
     },
     {
-      "id": "visitas",
-      "etiqueta": "Visitas a showroom",
-      "valor": 388,
-      "formato": "n",
-      "frase": "Recorrieron tu showroom {v} familias",
-      "voz": "{v} familias en tu showroom.",
-      "genero": "f"
-    },
-    {
-      "id": "ventas",
-      "etiqueta": "Ventas cerradas",
-      "valor": 74,
-      "formato": "n",
-      "frase": "Resultado: {v} unidades vendidas",
-      "voz": "{v} unidades vendidas.",
-      "genero": "f"
-    },
-    {
-      "id": "roi",
-      "etiqueta": "Retorno de inversión",
-      "valor": 6.8,
-      "formato": "x",
-      "frase": "Retornaste {v} veces tu inversión en pauta",
-      "voz": "{v} veces tu inversión.",
+      "id": "lead_cita",
+      "etiqueta": "Lead a cita",
+      "valor": 27,
+      "formato": "%",
+      "frase": "El {v} de los leads agendó una cita",
+      "voz": "El {v} de los leads agendó cita.",
       "genero": "m"
     },
     {
-      "id": "alcance",
-      "etiqueta": "Alcance en redes",
-      "valor": 1.9,
-      "formato": "M",
-      "frase": "Rebasamos {v} de personas alcanzadas",
-      "voz": "{v} de personas alcanzadas.",
+      "id": "costo_cita",
+      "etiqueta": "Costo por cita",
+      "valor": 1292,
+      "formato": "$",
+      "frase": "Cada cita realizada costó {v}, contra un objetivo de $2,800",
+      "voz": "Cada cita costó {v}, muy abajo del objetivo.",
+      "genero": "m"
+    },
+    {
+      "id": "apartados",
+      "etiqueta": "Apartados digitales",
+      "valor": 3,
+      "formato": "n",
+      "frase": "Lograste {v} apartados de origen digital",
+      "voz": "{v} apartados de origen digital.",
+      "genero": "m"
+    },
+    {
+      "id": "valor",
+      "etiqueta": "Valor apartado",
+      "valor": 3.4,
+      "formato": "$M",
+      "frase": "Las tres unidades apartadas suman {v}",
+      "voz": "{v} en unidades apartadas.",
       "genero": "m"
     }
   ],
@@ -64,11 +74,11 @@
     "entrada": {
       "capitulo": "Entrada",
       "titulo": "Bienvenido a tu 2026",
-      "texto": "Empezamos en la obra de {proyecto}."
+      "texto": "Desde el arranque de la pauta, el 22 de octubre, en la obra de {proyecto}."
     },
     "inicio": {
       "capitulo": "Basamento",
-      "titulo": "Cada nivel, un mes de trabajo juntos",
+      "titulo": "Nivel a nivel, lo que logramos juntos",
       "texto": "Estrategia, creatividad, operación y ventas en una misma dirección."
     },
     "final": {

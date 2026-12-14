@@ -444,9 +444,10 @@ function pose(p, pos, look) {
 // tantas cifras como haya en datos.json (máx. 8), repartidas entre p = .2 y p = .7
 const DATA = CLIENTE.metricas.slice(0, 8).map((m, i, a) => ({ id: m.id, p: a.length > 1 ? .2 + i * .5 / (a.length - 1) : .45, depth: i % 2 ? 30 : 9, y: i % 2 ? .24 : .02, dir: i % 2 ? -1 : 1 }));
 const W2 = .052;   // medio ancho de la ventana de vida en scroll
-// las cifras alternan: tarjeta blanca + cifra roja / tarjeta roja + cifra y texto blancos (en negrita)
+// las cifras alternan tarjeta blanca / tarjeta roja con texto blanco en negrita; la cifra es roja (sobre el cielo se lee mejor)
+// salvo con ESC.rojaCerca, donde la cifra cercana cae sobre ladrillo y va blanca
 const mbm = c => new THREE.MeshBasicMaterial({ color: c, toneMapped: false, side: THREE.DoubleSide });
-const numMat = [mbm(0xBE285D), mbm(0xFFFFFF)];
+const numMat = [mbm(0xBE285D), mbm(0x7E1538)];   // [cielo, sobre ladrillo: vino profundo que se lee sobre fachada y cielo]
 function cardTex(m, roja) {
   const CH = 440;
   return tex(textCanvas(1200, CH, (g, w, h) => {
@@ -467,7 +468,7 @@ const items = DATA.map((d, i) => {
   const holder = new THREE.Group(); g.add(holder); const glyphs = []; let x = 0;
   for (const ch of fmt(m)) {
     const geo = new THREE.ShapeGeometry(pf.generateShapes(ch, size), 10);
-    const mesh = new THREE.Mesh(geo, numMat[roja]); mesh.position.x = x; holder.add(mesh); glyphs.push(mesh);
+    const mesh = new THREE.Mesh(geo, numMat[roja && ESC.rojaCerca ? 1 : 0]); mesh.position.x = x; holder.add(mesh); glyphs.push(mesh);
     x += (pf.data.glyphs[ch]?.ha || 600) / pf.data.resolution * size;
   }
   holder.position.set(-x / 2, 0, 0);

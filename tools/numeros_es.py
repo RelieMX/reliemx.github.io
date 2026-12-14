@@ -43,8 +43,9 @@ def cifra(m):
     v, f, fem = float(m['valor']), m.get('formato', 'n'), m.get('genero') == 'f'
     if f == 'x': return decimal(v)
     if f == 'M': s = decimal(v); return (s.replace('uno punto', 'un punto') if s.startswith('uno') else s) + (' millón' if v == 1 else ' millones')
+    if f == '$M': s = decimal(v); return (s.replace('uno punto', 'un punto') if s.startswith('uno') else s) + (' millón de pesos' if v == 1 else ' millones de pesos')
     if f == '$': return entero(v, False) + ' pesos'
-    if f == '%': return entero(v, False, apocope=False) + ' por ciento'
+    if f == '%': return (entero(v, False, apocope=False) if v == int(v) else decimal(v)) + ' por ciento'
     return entero(v, fem)
 
 def anios(texto):

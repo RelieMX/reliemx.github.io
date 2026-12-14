@@ -15,7 +15,7 @@ const propLevel = f => (f > 0 && f < 1 ? Math.sin(Math.PI * f) : 0) * .045;
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tPos = new THREE.Vector3(), tLook = new THREE.Vector3();
 let lastCap = '', capTimer, lastFov = 0, tOfP = q => 0;   // tOfP: segundo del video en que el recorrido llega a q (solo video)
 const ease3 = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
-const fmtK = (m, k) => fmt({ ...m, valor: m.fmt === 'x' || m.fmt === 'M' ? Math.round(m.valor * k * 10) / 10 : Math.round(m.valor * k) });
+const fmtK = (m, k) => fmt({ ...m, valor: ['x', 'M', '$M'].includes(m.fmt) || !Number.isInteger(m.valor) ? Math.round(m.valor * k * 10) / 10 : Math.round(m.valor * k) });
 const prog = document.getElementById('prog'), lvl = document.getElementById('lvl'), endEl = document.getElementById('end');
 function step(dt, t) {
   const fov = camera.aspect < 1 ? 52 : 40; if (fov !== lastFov) { camera.fov = lastFov = fov; camera.updateProjectionMatrix(); }

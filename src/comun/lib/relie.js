@@ -14,8 +14,9 @@ export async function cargarDatos(url = 'datos.json') {
 export function fmt(m) {
   if (m.fmt === 'x') return m.valor.toFixed(1) + 'x';
   if (m.fmt === 'M') return m.valor.toFixed(1) + 'M';
+  if (m.fmt === '$M') return '$' + m.valor.toFixed(1) + 'M';
   if (m.fmt === '$') return '$' + m.valor.toLocaleString('es-MX');
-  if (m.fmt === '%') return m.valor.toLocaleString('es-MX') + '%';
+  if (m.fmt === '%') return m.valor.toLocaleString('es-MX', { maximumFractionDigits: 1 }) + '%';
   return m.valor.toLocaleString('es-MX');
 }
 

@@ -59,8 +59,8 @@
       "etiqueta": "Pieza del año",
       "valor": 9.5,
       "formato": "%",
-      "frase": "El video AD-5 llevó a cita al {v} de sus leads",
-      "voz": "El video AD-5 llevó a cita al {v} de sus leads.",
+      "frase": "El video de agosto llevó a cita al {v} de sus leads",
+      "voz": "El video de agosto llevó a cita al {v} de sus leads.",
       "genero": "m",
       "nota": "La pieza que mejor convirtió.",
       "pieza": {

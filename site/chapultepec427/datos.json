@@ -11,7 +11,7 @@
       "etiqueta": "Leads recibidos",
       "valor": 989,
       "formato": "n",
-      "frase": "¡{v} personas levantaron la mano por {proyecto} desde agosto!",
+      "frase": "¡{v} personas se interesaron en {proyecto} desde agosto!",
       "voz": "¡{v} personas interesadas desde agosto!",
       "genero": "f",
       "nota": "Octubre fue el mejor mes, con 234."

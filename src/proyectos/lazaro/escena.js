@@ -46,7 +46,7 @@ for (let L = 0; L < NL; L++) {
   const g = lv[L];
   if (L === 0) {   // planta baja: jardín, muro terracota a la calle (celosía + paneles) con plantas colgantes, pérgola
     const [x0, x1, z0, z1] = LOTE;
-    vol(x0, x1, z0, z1, -.1, .1, std(0x6E9A5C), g);
+    vol(x0, x1, z0, z1, -.1, .12, std(0x6E9A5C), g);   // jardín: cara superior 2 cm por encima de la plaza (al mismo nivel parpadeaba)
     const wm = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, .95, .14), [terraM, terraM, terraM, terraM, std(0xffffff, { map: (() => { const t = T.lzGate.clone(); t.repeat.set(1, 1); t.needsUpdate = true; return t; })(), roughness: .85 }), terraM]);
     wm.position.set((x0 + x1) / 2, .475 - .14, z1 + .1); wm.castShadow = wm.receiveShadow = true; g.add(wm);
     vol(x0, x0 + .12, z0, z1, -.14, .6, terraM, g); vol(x1 - .12, x1, z0, z1, -.14, .6, terraM, g); vol(x0, x1, z0, z0 + .12, -.14, .6, terraM, g);

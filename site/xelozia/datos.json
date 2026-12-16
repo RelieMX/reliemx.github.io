@@ -12,7 +12,7 @@
       "valor": 2140,
       "formato": "n",
       "frase": "¡{v} personas se interesaron en {proyecto} este año!",
-      "detalle": "Del 1 de enero al 9 de diciembre: un año entero de interés por tu proyecto.",
+      "detalle": "Un año entero de interés constante por tu proyecto.",
       "voz": "¡{v} personas interesadas este año!",
       "genero": "f",
       "nota": "Abril fue el mejor mes en digital."
@@ -97,7 +97,7 @@
     "entrada": {
       "capitulo": "Entrada",
       "titulo": "Bienvenido a tu 2026",
-      "texto": "Del 1 de enero al 9 de diciembre, en la obra de {proyecto}."
+      "texto": "Un resumen del impacto que tuvo la publicidad de {proyecto} este año."
     },
     "inicio": {
       "capitulo": "Basamento",

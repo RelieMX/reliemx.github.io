@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra). 'nota' (opcional) es una frase corta bajo la principal; 'pieza' (opcional) muestra la miniatura de la pieza del año ({img, video}). Los % llevan barra animada; los números de 100,000 o más se abrevian en la cifra grande (518K).",
+  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra). 'nota' (opcional) es una frase corta bajo la principal; 'pieza' (opcional) muestra la miniatura de la pieza del año ({img, video}). Los % llevan barra animada; los números de 100,000 o más se abrevian en la cifra grande (518K). 'detalle' (opcional) es el texto de la tarjeta fija de abajo: amplía la cifra sin repetir la frase de la tarjeta 3D (si falta, se repite la frase).",
   "_fuente": "Cifras del documento 'Xelozia · Datos para el reporte anual 2026' (Drive, carpeta Reporte anual). No agregar nada que no esté ahí.",
   "proyecto": "Xelozía",
   "proyecto_voz": "Xelozía",
@@ -12,6 +12,7 @@
       "valor": 2140,
       "formato": "n",
       "frase": "¡{v} personas se interesaron en {proyecto} este año!",
+      "detalle": "Del 1 de enero al 9 de diciembre: un año entero de interés por tu proyecto.",
       "voz": "¡{v} personas interesadas este año!",
       "genero": "f",
       "nota": "Abril fue el mejor mes en digital."
@@ -22,6 +23,7 @@
       "valor": 4.4,
       "formato": "M",
       "frase": "¡Tu proyecto se vio {v} de veces!",
+      "detalle": "Cada impresión es una vez que Xelozía apareció en la pantalla de alguien.",
       "voz": "¡Tu proyecto se vio {v} de veces!",
       "genero": "f"
     },
@@ -31,6 +33,7 @@
       "valor": 115,
       "formato": "n",
       "frase": "¡{v} visitas recorrieron el desarrollo!",
+      "detalle": "Personas que pasaron del interés a recorrer el desarrollo en persona.",
       "voz": "¡{v} visitas al desarrollo!",
       "genero": "f",
       "nota": "Mayo fue el mes con más visitas digitales."
@@ -41,6 +44,7 @@
       "valor": 19,
       "formato": "n",
       "frase": "¡Cerraste {v} ventas este año!",
+      "detalle": "Unidades vendidas en el año, sumando todos los canales.",
       "voz": "¡{v} ventas este año!",
       "genero": "f",
       "nota": "Junio fue el mes con más ventas digitales."
@@ -51,6 +55,7 @@
       "valor": 16.1,
       "formato": "%",
       "frase": "El {v} de las citas terminó en venta",
+      "detalle": "Cuando los clientes conocen el proyecto en persona, muchos deciden comprar.",
       "voz": "El {v} de las citas terminó en venta.",
       "genero": "m",
       "nota": "Casi una de cada seis."
@@ -61,6 +66,7 @@
       "valor": 8,
       "formato": "n",
       "frase": "¡{v} de esas ventas nacieron en digital!",
+      "detalle": "Ventas que empezaron con un anuncio en redes y terminaron en firma.",
       "voz": "¡{v} ventas de origen digital!",
       "genero": "f",
       "nota": "42% de las unidades vendidas."
@@ -71,6 +77,7 @@
       "valor": 13.1,
       "formato": "$M",
       "frase": "Tus ventas digitales sumaron {v}",
+      "detalle": "Lo que la pauta digital ayudó a vender este año.",
       "voz": "{v} en ventas digitales.",
       "genero": "m",
       "nota": "38% del monto vendido del año."
@@ -81,6 +88,7 @@
       "valor": 14.8,
       "formato": "x",
       "frase": "¡Cada peso invertido en pauta regresó {v} en ventas!",
+      "detalle": "La inversión en pauta se pagó casi quince veces con ventas de origen digital.",
       "voz": "¡Cada peso de pauta regresó {v} en ventas!",
       "genero": "m"
     }

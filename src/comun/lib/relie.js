@@ -5,7 +5,7 @@ export async function cargarDatos(url = 'datos.json') {
   const fill = (t, m) => (t || '').replaceAll('{v}', m ? fmt(m) : '').replaceAll('{proyecto}', d.proyecto).replaceAll('{siguiente}', String(Number(d.anio || 2026) + 1));
   const metricas = (d.metricas || []).filter(m => m && m.valor !== '' && m.valor != null).map(m => {
     const x = { id: m.id, label: m.etiqueta, valor: Number(m.valor), fmt: m.formato || 'n', nota: m.nota ? fill(m.nota) : '', pieza: m.pieza || null };
-    x.frase = [fill(m.frase, x)]; return x;
+    x.frase = [fill(m.frase, x)]; x.detalle = m.detalle ? fill(m.detalle, x) : ''; return x;
   });
   const tarjetas = Object.fromEntries(Object.entries(d.tarjetas || {}).map(([k, t]) => [k, { ...t, titulo: fill(t.titulo), texto: fill(t.texto) }]));
   return { ...d, nombre: d.proyecto, metricas, tarjetas };

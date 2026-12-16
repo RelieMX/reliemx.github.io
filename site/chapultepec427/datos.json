@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra). 'nota' (opcional) es una frase corta bajo la principal; 'pieza' (opcional) muestra la miniatura de la pieza del año ({img, video}). Los % llevan barra animada; los números de 100,000 o más se abrevian en la cifra grande (518K).",
+  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra). 'nota' (opcional) es una frase corta bajo la principal; 'pieza' (opcional) muestra la miniatura de la pieza del año ({img, video}). Los % llevan barra animada; los números de 100,000 o más se abrevian en la cifra grande (518K). 'detalle' (opcional) es el texto de la tarjeta fija de abajo: amplía la cifra sin repetir la frase de la tarjeta 3D (si falta, se repite la frase).",
   "_fuente": "Cifras del documento 'Chapultepec 427 · Datos para el reporte anual 2026' (Drive, carpeta Reporte anual). No agregar nada que no esté ahí.",
   "proyecto": "Chapultepec 427",
   "proyecto_voz": "Chapultepec cuatro veintisiete",
@@ -12,6 +12,7 @@
       "valor": 989,
       "formato": "n",
       "frase": "¡{v} personas se interesaron en {proyecto} desde agosto!",
+      "detalle": "Desde que arrancó la pauta, el 14 de agosto, tu proyecto no dejó de sumar interesados.",
       "voz": "¡{v} personas interesadas desde agosto!",
       "genero": "f",
       "nota": "Octubre fue el mejor mes, con 234."
@@ -22,6 +23,7 @@
       "valor": 7.2,
       "formato": "M",
       "frase": "Tu proyecto se vio {v} de veces en pauta digital",
+      "detalle": "Cada impresión es una vez que tu proyecto apareció en la pantalla de alguien: presencia constante en redes.",
       "voz": "Tu proyecto se vio {v} de veces.",
       "genero": "f"
     },
@@ -31,6 +33,7 @@
       "valor": 46,
       "formato": "n",
       "frase": "Se agendaron {v} citas para conocer {proyecto}",
+      "detalle": "Contando todos los canales: cada cita, una oportunidad de presentar el proyecto en persona.",
       "voz": "{v} citas agendadas.",
       "genero": "f"
     },
@@ -40,6 +43,7 @@
       "valor": 21,
       "formato": "n",
       "frase": "¡{v} visitas recorrieron el desarrollo!",
+      "detalle": "Personas que pasaron del interés a recorrer el desarrollo en persona.",
       "voz": "¡{v} visitas al desarrollo!",
       "genero": "f"
     },
@@ -49,6 +53,7 @@
       "valor": 224,
       "formato": "n",
       "frase": "El Arte 3 de agosto fue la pieza del año: trajo {v} leads",
+      "detalle": "Una sola pieza, publicada en agosto, trajo casi la cuarta parte de todos los leads.",
       "voz": "La pieza del año, el Arte 3, trajo {v} leads.",
       "genero": "m",
       "nota": "1.84 millones de impresiones por sí sola.",
@@ -63,6 +68,7 @@
       "valor": 2,
       "formato": "n",
       "frase": "¡Cerraste {v} ventas que nacieron en redes sociales!",
+      "detalle": "Ventas que empezaron con un mensaje en redes sociales y terminaron en firma.",
       "voz": "¡{v} ventas de origen digital!",
       "genero": "f",
       "nota": "En octubre y en noviembre."
@@ -73,6 +79,7 @@
       "valor": 45,
       "formato": "%",
       "frase": "Tu desarrollo ya va en {v} vendido",
+      "detalle": "Casi la mitad de las unidades del desarrollo ya tiene dueño.",
       "voz": "El desarrollo ya va en {v} vendido.",
       "genero": "m",
       "nota": "101 de 224 unidades."

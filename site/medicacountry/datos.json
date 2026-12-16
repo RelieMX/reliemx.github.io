@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra). 'nota' (opcional) es una frase corta bajo la principal; 'pieza' (opcional) muestra la miniatura de la pieza del año ({img, video}). Los % llevan barra animada; los números de 100,000 o más se abrevian en la cifra grande (518K).",
+  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra). 'nota' (opcional) es una frase corta bajo la principal; 'pieza' (opcional) muestra la miniatura de la pieza del año ({img, video}). Los % llevan barra animada; los números de 100,000 o más se abrevian en la cifra grande (518K). 'detalle' (opcional) es el texto de la tarjeta fija de abajo: amplía la cifra sin repetir la frase de la tarjeta 3D (si falta, se repite la frase).",
   "_fuente": "Cifras del documento 'Médica Country · Datos para el reporte anual 2026' (Drive, carpeta Reporte anual). No agregar nada que no esté ahí.",
   "proyecto": "Médica Country",
   "proyecto_voz": "Médica Country",
@@ -12,6 +12,7 @@
       "valor": 110,
       "formato": "n",
       "frase": "¡{v} clientes se interesaron en {proyecto}!",
+      "detalle": "Desde el arranque de la pauta, el 22 de octubre: clientes reales interesados en tu proyecto.",
       "voz": "¡{v} clientes interesados!",
       "genero": "m",
       "nota": "En siete semanas de pauta."
@@ -22,6 +23,7 @@
       "valor": 557046,
       "formato": "n",
       "frase": "Tu proyecto se vio {v} veces",
+      "detalle": "Cada impresión es una vez que tu proyecto apareció en la pantalla de alguien.",
       "voz": "{v} impresiones.",
       "genero": "f"
     },
@@ -31,6 +33,7 @@
       "valor": 30,
       "formato": "n",
       "frase": "¡Se agendaron {v} citas!",
+      "detalle": "Treinta oportunidades de presentar el proyecto en persona.",
       "voz": "¡{v} citas agendadas!",
       "genero": "f",
       "nota": "11 de ellas en la semana del 23 de noviembre."
@@ -41,6 +44,7 @@
       "valor": 27,
       "formato": "%",
       "frase": "El {v} de los leads agendó una cita",
+      "detalle": "Leads que no solo preguntaron: dieron el paso de agendar.",
       "voz": "El {v} de los leads agendó cita.",
       "genero": "m",
       "nota": "Más de uno de cada cuatro."
@@ -51,6 +55,7 @@
       "valor": 1292,
       "formato": "$",
       "frase": "Cada cita realizada costó {v}, contra un objetivo de $2,800",
+      "detalle": "Cada cita costó mucho menos de lo previsto: la inversión rindió más del doble.",
       "voz": "Cada cita costó {v}, muy abajo del objetivo.",
       "genero": "m",
       "nota": "¡Menos de la mitad de lo previsto!"
@@ -61,6 +66,7 @@
       "valor": 3,
       "formato": "n",
       "frase": "¡Lograste {v} apartados de origen digital!",
+      "detalle": "Clientes que llegaron por pauta digital y ya apartaron su unidad.",
       "voz": "¡{v} apartados de origen digital!",
       "genero": "m",
       "nota": "El primero llegó el 27 de noviembre."
@@ -71,6 +77,7 @@
       "valor": 3.4,
       "formato": "$M",
       "frase": "Las tres unidades apartadas suman {v}",
+      "detalle": "El valor de las tres unidades que ya se apartaron desde digital.",
       "voz": "{v} en unidades apartadas.",
       "genero": "m",
       "nota": "Con $19,710 de inversión en pauta."

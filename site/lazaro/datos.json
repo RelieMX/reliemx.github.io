@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra). 'nota' (opcional) es una frase corta bajo la principal; 'pieza' (opcional) muestra la miniatura de la pieza del año ({img, video}). Los % llevan barra animada; los números de 100,000 o más se abrevian en la cifra grande (518K).",
+  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra). 'nota' (opcional) es una frase corta bajo la principal; 'pieza' (opcional) muestra la miniatura de la pieza del año ({img, video}). Los % llevan barra animada; los números de 100,000 o más se abrevian en la cifra grande (518K). 'detalle' (opcional) es el texto de la tarjeta fija de abajo: amplía la cifra sin repetir la frase de la tarjeta 3D (si falta, se repite la frase).",
   "_fuente": "Cifras del documento 'Lázaro · Datos para el reporte anual 2026' (Drive, carpeta Reporte anual). No agregar nada que no esté ahí.",
   "proyecto": "Lázaro",
   "proyecto_voz": "Lázaro",
@@ -12,6 +12,7 @@
       "valor": 219,
       "formato": "n",
       "frase": "¡{v} personas preguntaron por {proyecto} desde el lanzamiento!",
+      "detalle": "Un lanzamiento que despertó interés desde la primera semana.",
       "voz": "¡{v} personas interesadas desde el lanzamiento!",
       "genero": "f",
       "nota": "Del 27 de octubre al 11 de diciembre."
@@ -22,6 +23,7 @@
       "valor": 45,
       "formato": "n",
       "frase": "¡La semana de lanzamiento fue récord, con {v} leads!",
+      "detalle": "Los primeros días del lanzamiento fueron los de mayor respuesta.",
       "voz": "¡La semana de lanzamiento fue récord, con {v} leads!",
       "genero": "m"
     },
@@ -31,6 +33,7 @@
       "valor": 1.2,
       "formato": "x",
       "frase": "¡Tu primer mes cerró con {v} los leads del plan!",
+      "detalle": "Tu primer mes superó la meta: llegaron 20% más leads de lo planeado.",
       "voz": "¡El primer mes cerró con {v} veces los leads del plan!",
       "genero": "m",
       "nota": "¡Por encima de lo planeado!"
@@ -41,6 +44,7 @@
       "valor": 212694,
       "formato": "n",
       "frase": "Tu campaña se vio {v} veces",
+      "detalle": "Cada impresión es una vez que Lázaro apareció en la pantalla de alguien.",
       "voz": "{v} impresiones.",
       "genero": "f"
     },
@@ -50,6 +54,7 @@
       "valor": 222,
       "formato": "$",
       "frase": "Cada lead costó {v}, abajo del plan de $300",
+      "detalle": "Cada lead salió más barato de lo previsto: la inversión rindió más.",
       "voz": "Cada lead costó {v}, abajo del plan.",
       "genero": "m",
       "nota": "¡26% menos de lo previsto!"
@@ -60,6 +65,7 @@
       "valor": 101,
       "formato": "n",
       "frase": "El carrusel fue la pieza del año: trajo {v} leads",
+      "detalle": "Un solo carrusel fue el anuncio que más leads atrajo en todo el lanzamiento.",
       "voz": "El carrusel trajo {v} leads.",
       "genero": "m",
       "nota": "Más de la mitad de los leads.",
@@ -74,6 +80,7 @@
       "valor": 40,
       "formato": "%",
       "frase": "{proyecto} ya va en {v} vendido",
+      "detalle": "Dos de cada cinco unidades del proyecto ya tienen dueño.",
       "voz": "{proyecto} ya va en {v} vendido.",
       "genero": "m",
       "nota": "19 de 48 unidades."

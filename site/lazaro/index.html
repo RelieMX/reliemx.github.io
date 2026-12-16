@@ -842,7 +842,7 @@ const capEl = document.getElementById('cap'), capK = document.getElementById('ca
 const TJ = CLIENTE.tarjetas, tj = (k, p) => TJ[k] ? [[p, TJ[k].capitulo, TJ[k].titulo, TJ[k].texto]] : [];
 const story = [
   ...tj('entrada', 0), ...tj('inicio', .1),
-  ...DATA.map(d => [d.p - W2 * .8, M[d.id].label, fmt(M[d.id]) + ' · ' + M[d.id].label, punto(M[d.id].frase.join('')), M[d.id]]),
+  ...DATA.map(d => [d.p - W2 * .8, M[d.id].label, fmt(M[d.id]) + ' · ' + M[d.id].label, punto(M[d.id].detalle || M[d.id].frase.join('')), M[d.id]]),   // tarjeta fija: 'detalle' amplía en vez de repetir la frase 3D
   ...tj('final', .8), ...tj('cierre', .88),
 ];
 const rail = document.getElementById('rail');

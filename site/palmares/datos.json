@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra). 'nota' (opcional) es una frase corta bajo la principal; 'pieza' (opcional) muestra la miniatura de la pieza del año ({img, video}). Los % llevan barra animada; los números de 100,000 o más se abrevian en la cifra grande (518K).",
+  "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra). 'nota' (opcional) es una frase corta bajo la principal; 'pieza' (opcional) muestra la miniatura de la pieza del año ({img, video}). Los % llevan barra animada; los números de 100,000 o más se abrevian en la cifra grande (518K). 'detalle' (opcional) es el texto de la tarjeta fija de abajo: amplía la cifra sin repetir la frase de la tarjeta 3D (si falta, se repite la frase).",
   "_fuente": "Cifras del documento 'Palmares · Datos para el reporte anual 2026' (Drive, carpeta Reporte anual). No agregar nada que no esté ahí.",
   "proyecto": "Residencial Palmares",
   "proyecto_voz": "Residencial Palmares",
@@ -12,6 +12,7 @@
       "valor": 110,
       "formato": "n",
       "frase": "¡{v} personas pidieron información de {proyecto}!",
+      "detalle": "Desde el 14 de octubre: personas interesadas en vivir en Palmares.",
       "voz": "¡{v} personas pidieron información!",
       "genero": "f",
       "nota": "Todas por formulario digital."
@@ -22,6 +23,7 @@
       "valor": 518651,
       "formato": "n",
       "frase": "Tu privada se vio {v} veces",
+      "detalle": "Cada impresión es una vez que tu privada apareció en la pantalla de alguien.",
       "voz": "{v} impresiones.",
       "genero": "f"
     },
@@ -31,6 +33,7 @@
       "valor": 92,
       "formato": "%",
       "frase": "¡Llegamos al {v} de los leads en el primer toque!",
+      "detalle": "Casi todos los interesados fueron contactados desde el primer intento.",
       "voz": "¡Contactamos al {v} de los leads!",
       "genero": "m",
       "nota": "Antes, 59.7%."
@@ -41,6 +44,7 @@
       "valor": 4,
       "formato": "n",
       "frase": "¡{v} visitas en solo 57 días!",
+      "detalle": "En menos de dos meses, casi las mismas visitas que antes tomaban nueve.",
       "voz": "¡{v} visitas en cincuenta y siete días!",
       "genero": "f",
       "nota": "Antes, 7 en nueve meses."
@@ -51,6 +55,7 @@
       "valor": 3.7,
       "formato": "%",
       "frase": "Tu conversión de lead a visita pasó de 1.0% a {v}",
+      "detalle": "Cada vez más interesados se animan a conocer los terrenos en persona.",
       "voz": "La conversión a visita pasó del uno al {v}.",
       "genero": "m",
       "nota": "¡Casi cuatro veces más!"
@@ -61,6 +66,7 @@
       "valor": 56,
       "formato": "n",
       "frase": "El video con dron fue la pieza del año: trajo {v} leads",
+      "detalle": "Ver Palmares desde el aire convenció: fue el anuncio que más leads trajo.",
       "voz": "El video con dron trajo {v} leads.",
       "genero": "m",
       "nota": "205,942 impresiones.",
@@ -75,6 +81,7 @@
       "valor": 13,
       "formato": "n",
       "frase": "¡{v} de 20 terrenos ya están vendidos!",
+      "detalle": "Casi dos de cada tres terrenos de la privada ya tienen dueño.",
       "voz": "¡{v} de veinte terrenos vendidos!",
       "genero": "m",
       "nota": "Los otros 7: 6 disponibles y 1 reservado."

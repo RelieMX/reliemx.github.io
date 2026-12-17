@@ -3,6 +3,8 @@ const PENTA = [NOTE.F5, NOTE.Ab5, NOTE.C6, NOTE.Bb5, NOTE.Eb6, NOTE.F6, NOTE.C6,
 const METRIC_SFX = DATA.map((d, i) => (S, at) => { const front = d.depth < 15, n = PENTA[i % PENTA.length]; S.chime(front ? n : n / 2, at, front ? .12 : .09, front ? -.35 : .35); S.whoosh(at, 2.2, .035, 400, 1800, front ? -.7 : .7, front ? .7 : -.7); });
 const METRIC_OUT = DATA.map((d, i) => (S, at) => S.chime(PENTA[(i + 2) % PENTA.length] / 2, at, .07, d.depth < 15 ? .35 : -.35));   // salida (prueba compás)
 const COMPAS = !VIDEO && !!CLIENTE.notasAlCompas;   // PRUEBA: quitar "notasAlCompas" de datos.json para volver al modo normal
+// puntos de paso: antes de la primera cifra y donde cada cifra empieza a salir (la siguiente entra justo después)
+const GATES = COMPAS ? [{ at: DATA[0].p - W2, sfx: METRIC_SFX[0] }, ...DATA.map((d, i) => ({ at: d.p + W2 * .35, sfx: METRIC_SFX[i + 1] || METRIC_OUT[i] }))] : [];
 const SCENE_SFX = [   // en la web las cifras no van aquí: suenan al pulso de la música junto con su tarjeta (ver bucle web)
   [.1, (S, at) => S.pad([NOTE.F3, NOTE.C4, NOTE.Ab4], at, 4.5, .022)],
   [.8, (S, at) => S.pad(CHORD, at, 5, .03)],
@@ -36,10 +38,7 @@ function step(dt, t) {
     placeItem(it, pS);
     // web: la cifra y su tarjeta esperan al pulso de la música (it.rel) y entran justo con su sonido
     let enter = sm(it.p - W2, it.p - W2 * .35, pS), leave = sm(it.p + W2 * .35, it.p + W2, pS);
-    if (!VIDEO && COMPAS) {   // prueba compás: entrada y salida completas, por tiempo, desde el inicio del compás
-      enter = it.in == null || t < it.in ? 0 : Math.min(1, (t - it.in) / 1.1);
-      leave = it.out == null || t < it.out ? 0 : Math.min(1, (t - it.out) / .7);
-    } else if (!VIDEO) enter = it.rel == null || t < it.rel ? 0 : Math.min(enter, .22 + .78 * ease3((t - it.rel) / .7));
+    if (!VIDEO && !COMPAS) enter = it.rel == null || t < it.rel ? 0 : Math.min(enter, .22 + .78 * ease3((t - it.rel) / .7));
     it.glyphs.forEach((gm, j) => { const n = it.glyphs.length, a = Math.min(1, Math.max(0, enter * (n + 1.5) - j)), b = Math.min(1, Math.max(0, leave * (n + 1.5) - (n - 1 - j))); const e = 1 - Math.pow(1 - a, 3), f = b * b; gm.scale.set(1, Math.max(.001, e * (1 - f)), 1); gm.position.y = (1 - e) * -it.size * .3 + f * it.size * .3; gm.rotation.y = Math.sin(t * .6 + j) * .03; });
     // tarjeta: sube y se asienta con un leve rebote; luego la barra crece y la miniatura de la pieza entra girando
     const out = 1 - sm(0, .6, leave), kc = sm(.22, .72, enter), eb = 1 + 2.2 * Math.pow(kc - 1, 3) + 1.2 * Math.pow(kc - 1, 2);
@@ -121,12 +120,18 @@ if (!VIDEO) {
     const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
     if (auto) { scrollBy(0, span() / 80 * dt); readScroll(); if (p >= .999) setAuto(false); }
     let tgt = p;
-    if (COMPAS) items.forEach((it, i) => {   // PRUEBA compás: la cifra entra al inicio de un compás, dura al menos uno y sale al inicio de otro
-      if (pS < it.p - W2) { it.in = it.out = null; return; }
-      if (it.in == null && pS >= it.p - W2 * .6) { const d = Snd.barAfter(0); it.in = t + d; Snd.fire((S, at) => METRIC_SFX[i](S, at + d)); }
-      if (it.in != null && it.out == null && p > it.p + W2 * .35) { const d = Snd.barAfter(Math.max(0, it.in + Snd.barLen - .08 - t)); it.out = t + d; Snd.fire((S, at) => METRIC_OUT[i](S, at + d)); }
-      if (it.in != null && !(it.out != null && t >= it.out + .7)) tgt = Math.min(tgt, it.p + W2 * .35);   // el dron espera frente a la cifra
-    });
+    if (COMPAS) {   // PRUEBA compás: todo se mueve con el scroll como siempre; solo en cada cambio de cifra (salida de una + entrada
+      // de la siguiente) el dron espera al inicio del siguiente compás, y ahí cruza con su nota
+      const k = GATES.findIndex(g => pS <= g.at);   // mientras espera, el dron se acerca sin llegar a cruzarlo
+      GATES.forEach((g, j) => { if (j < k || k < 0) g.rel = null; });   // los ya cruzados se rearman (por si se vuelve atrás)
+      const g = GATES[k];
+      if (g && p <= g.at) g.rel = null;   // el usuario no quiere cruzar todavía
+      if (g && p > g.at) {
+        // el compás se pide cuando el dron llega al punto (no antes): ahí espera el inicio del siguiente y cruza con la nota
+        if (g.rel == null && g.at - pS < .0025) { const d = Snd.barAfter(0); g.rel = t + d; Snd.fire((S, at) => g.sfx(S, at + d)); }
+        if (g.rel == null || t < g.rel) tgt = Math.min(tgt, g.at);
+      }
+    }
     pS += (tgt - pS) * (reduced || snap ? 1 : 1 - Math.pow(.06, dt));
     if (pS > prevS) SCENE_SFX.forEach(([th, fn]) => { if (prevS < th && pS >= th) Snd.fire(fn); });
     if (!COMPAS) items.forEach((it, i) => {   // cada cifra se agenda al siguiente pulso de la música; sonido y entrada van juntos

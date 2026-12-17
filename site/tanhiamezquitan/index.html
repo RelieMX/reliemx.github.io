@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 // Actualización sin Ctrl+F5: si la página que dio el navegador (de su caché) no es la última publicada, se recarga sola con la nueva
-window.VER = '3677fde793';
+window.VER = '2e474d1ea3';
 // al recargar (F5) el recorrido siempre empieza desde el principio: el navegador no restaura la posición de scroll
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 scrollTo(0, 0); addEventListener('load', () => scrollTo(0, 0));
@@ -175,13 +175,13 @@ html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
   <button class="skip" id="skip" type="button">Saltar intro</button>
 </div>
 
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js?v=3677fde793"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js?v=2e474d1ea3"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { RoomEnvironment } from './lib/RoomEnvironment.js?v=3677fde793';
-import { FontLoader } from './lib/FontLoader.js?v=3677fde793';
-import { TextGeometry } from './lib/TextGeometry.js?v=3677fde793';
-import { cargarDatos, fmt, fmtCorto, punto, textCanvas, fit, reduced } from './lib/relie.js?v=3677fde793';
+import { RoomEnvironment } from './lib/RoomEnvironment.js?v=2e474d1ea3';
+import { FontLoader } from './lib/FontLoader.js?v=2e474d1ea3';
+import { TextGeometry } from './lib/TextGeometry.js?v=2e474d1ea3';
+import { cargarDatos, fmt, fmtCorto, punto, textCanvas, fit, reduced } from './lib/relie.js?v=2e474d1ea3';
 
 {
 // ---------- Datos del proyecto (datos.json, junto a este index.html) ----------
@@ -284,6 +284,13 @@ Snd.nextBeat = () => {
   const ct = a.currentTime + .04, b = BEATS.find(x => x > ct);
   return Math.min(1, b != null ? b - a.currentTime : MUS_DUR - a.currentTime + BEATS[0]);
 };
+// PRUEBA (datos.json "notasAlCompas": true): espera al inicio del siguiente compás (cada 4 pulsos; ahí cambian los acordes)
+const BARS = BEATS.filter((_, i) => i % 4 === 0);
+Snd.nextBar = () => {
+  const a = Snd.musica; if (!a || a.paused || !Snd.on) return 0;
+  const ct = a.currentTime + .04, b = BARS.find(x => x > ct);
+  return Math.min(2.5, b != null ? b - a.currentTime : MUS_DUR - a.currentTime + BARS[0]);
+};
 Snd.now = () => Snd.ctx ? Snd.ctx.currentTime + .03 : 0;
 Snd.fire = fn => { if (Snd.ctx && Snd.on) try { fn(Snd.S, Snd.now()); } catch (e) {} };
 Snd.setOn = v => { Snd.on = v; if (Snd.ctx) Snd.S.master.gain.setTargetAtTime(v ? .6 : 0, Snd.ctx.currentTime, .15); };
@@ -365,7 +372,7 @@ if (!VIDEO) {
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = /^(data:|blob:|https?:)/.test(src) ? src : src + (src.includes('?') ? '&' : '?') + 'v=' + window.VER; });
 await Promise.all(['400 40px "Playfair Display"', '700 40px "Playfair Display"', '900 40px "Playfair Display"', '300 20px Poppins', '400 20px Poppins', '500 20px Poppins', '600 20px Poppins'].map(f => document.fonts.load(f))).catch(() => {});
 const [logoK, logoW] = await Promise.all(['logo-ink.png', 'logo-white.png'].map(loadImg));
-const pf = await new Promise((res, rej) => new FontLoader().load('lib/playfair-700.typeface.json?v=3677fde793', res, undefined, rej));
+const pf = await new Promise((res, rej) => new FontLoader().load('lib/playfair-700.typeface.json?v=2e474d1ea3', res, undefined, rej));
 
 const tex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; };
 const M = Object.fromEntries(CLIENTE.metricas.map(m => [m.id, m]));
@@ -1023,8 +1030,8 @@ if (!VIDEO) {
     if (pS > prevS) SCENE_SFX.forEach(([th, fn]) => { if (prevS < th && pS >= th) Snd.fire(fn); });
     items.forEach((it, i) => {   // cada cifra se agenda al siguiente pulso de la música; sonido y entrada van juntos
       if (pS < it.p - W2) { it.rel = null; return; }
-      if (it.rel != null) return;
-      const d = Snd.nextBeat(); it.rel = clock.elapsedTime + d;
+      if (it.rel != null) { if (clock.elapsedTime < it.rel && pS > it.p - W2 * .2) it.rel = clock.elapsedTime; return; }   // scroll rápido: si el dron ya llegó a la cifra, no esperar más
+      const d = CLIENTE.notasAlCompas ? Snd.nextBar() : Snd.nextBeat(); it.rel = clock.elapsedTime + d;
       if (pS > prevS) Snd.fire((S, at) => METRIC_SFX[i](S, at + d));
     });
     if (Snd.ctx && Snd.on) { if (!Snd.prop) Snd.prop = Snd.S.prop(Snd.now(), 36000); const f = flyAt(pS); Snd.prop.g.setTargetAtTime(propLevel(f), Snd.ctx.currentTime, .2); Snd.prop.p.setTargetAtTime(Math.max(-.9, Math.min(.9, f * 1.8 - .9)), Snd.ctx.currentTime, .2); }

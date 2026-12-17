@@ -120,8 +120,8 @@ if (!VIDEO) {
     if (pS > prevS) SCENE_SFX.forEach(([th, fn]) => { if (prevS < th && pS >= th) Snd.fire(fn); });
     items.forEach((it, i) => {   // cada cifra se agenda al siguiente pulso de la música; sonido y entrada van juntos
       if (pS < it.p - W2) { it.rel = null; return; }
-      if (it.rel != null) return;
-      const d = Snd.nextBeat(); it.rel = clock.elapsedTime + d;
+      if (it.rel != null) { if (clock.elapsedTime < it.rel && pS > it.p - W2 * .2) it.rel = clock.elapsedTime; return; }   // scroll rápido: si el dron ya llegó a la cifra, no esperar más
+      const d = CLIENTE.notasAlCompas ? Snd.nextBar() : Snd.nextBeat(); it.rel = clock.elapsedTime + d;
       if (pS > prevS) Snd.fire((S, at) => METRIC_SFX[i](S, at + d));
     });
     if (Snd.ctx && Snd.on) { if (!Snd.prop) Snd.prop = Snd.S.prop(Snd.now(), 36000); const f = flyAt(pS); Snd.prop.g.setTargetAtTime(propLevel(f), Snd.ctx.currentTime, .2); Snd.prop.p.setTargetAtTime(Math.max(-.9, Math.min(.9, f * 1.8 - .9)), Snd.ctx.currentTime, .2); }

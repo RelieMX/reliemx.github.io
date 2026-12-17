@@ -89,6 +89,13 @@ Snd.nextBeat = () => {
   const ct = a.currentTime + .04, b = BEATS.find(x => x > ct);
   return Math.min(1, b != null ? b - a.currentTime : MUS_DUR - a.currentTime + BEATS[0]);
 };
+// PRUEBA (datos.json "notasAlCompas": true): espera al inicio del siguiente compás (cada 4 pulsos; ahí cambian los acordes)
+const BARS = BEATS.filter((_, i) => i % 4 === 0);
+Snd.nextBar = () => {
+  const a = Snd.musica; if (!a || a.paused || !Snd.on) return 0;
+  const ct = a.currentTime + .04, b = BARS.find(x => x > ct);
+  return Math.min(2.5, b != null ? b - a.currentTime : MUS_DUR - a.currentTime + BARS[0]);
+};
 Snd.now = () => Snd.ctx ? Snd.ctx.currentTime + .03 : 0;
 Snd.fire = fn => { if (Snd.ctx && Snd.on) try { fn(Snd.S, Snd.now()); } catch (e) {} };
 Snd.setOn = v => { Snd.on = v; if (Snd.ctx) Snd.S.master.gain.setTargetAtTime(v ? .6 : 0, Snd.ctx.currentTime, .15); };

@@ -1,8 +1,6 @@
 {
   "_ayuda": "Edita solo los valores. En las frases, {v} se reemplaza por la cifra ya formateada. Formatos: n = número (4,812), x = veces (6.8x), M = millones (1.9M), $ = pesos ($182), % = porcentaje (12%). Para quitar una cifra, borra su bloque completo; las demás se reparten solas. 'voz' es como la lee la locución (con letra). 'nota' (opcional) es una frase corta bajo la principal; 'pieza' (opcional) muestra la miniatura de la pieza del año ({img, video}). Los % llevan barra animada; los números de 100,000 o más se abrevian en la cifra grande (518K). 'detalle' (opcional) es el texto de la tarjeta fija de abajo: amplía la cifra sin repetir la frase de la tarjeta 3D (si falta, se repite la frase).",
   "_fuente": "Cifras del documento 'Lázaro · Datos para el reporte anual 2026' (Drive, carpeta Reporte anual). No agregar nada que no esté ahí.",
-  "_prueba": "notasAlCompas: true = las notas de las cifras esperan al inicio del compás de la música (no a cualquier pulso). Para quitar la prueba, borrar la línea notasAlCompas o ponerla en false.",
-  "notasAlCompas": true,
   "proyecto": "Lázaro",
   "proyecto_voz": "Lázaro",
   "anio": 2026,

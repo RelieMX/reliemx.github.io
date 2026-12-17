@@ -53,8 +53,9 @@ function buildSynth(c, dest) {
   };
   return S;
 }
-const NOTE = { F3: 174.61, A3: 220, C4: 261.63, E4: 329.63, G4: 392, A4: 440, C5: 523.25, F5: 698.46, G5: 783.99, A5: 880, C6: 1046.5, D6: 1174.66, F6: 1396.91, A6: 1760 };
-const CHORD = [NOTE.F3, NOTE.C4, NOTE.E4, NOTE.G4, NOTE.A4];
+// todo en fa menor, la tonalidad de la música de fondo (antes fa mayor: el la natural chocaba con ella)
+const NOTE = { F3: 174.61, Ab3: 207.65, C4: 261.63, Eb4: 311.13, G4: 392, Ab4: 415.3, Bb4: 466.16, C5: 523.25, F5: 698.46, G5: 783.99, Ab5: 830.61, Bb5: 932.33, C6: 1046.5, Eb6: 1244.51, F6: 1396.91, Ab6: 1661.22 };
+const CHORD = [NOTE.F3, NOTE.C4, NOTE.Eb4, NOTE.G4, NOTE.Ab4];
 // guion sonoro de la intro (ms desde que empieza)
 const INTRO_SFX = S => [
   [150, at => { S.pad(CHORD, at, 3.2, .03); S.whoosh(at, 1.1, .05, 180, 1600); }],
@@ -62,9 +63,10 @@ const INTRO_SFX = S => [
   [2060, at => S.chime(NOTE.C6, at, .06)],
   [3300, at => S.whoosh(at, .6, .045, 900, 3200, 0, .3)],
   [4050, at => { S.chime(NOTE.C6, at, .09); S.chime(NOTE.F6, at + .22, .07); S.pad(CHORD.map(f => f * 2), at, 3.4, .022); }],
-  [4900, at => { S.chime(NOTE.A6, at, .035, -.3); S.chime(NOTE.D6 * 2, at + .12, .025, .3); }],
+  [4900, at => { S.chime(NOTE.Ab6, at, .035, -.3); S.chime(NOTE.Eb6 * 2, at + .12, .025, .3); }],
   [6750, at => S.whoosh(at, .9, .06, 300, 2600)],
 ];
+const BEATS = [0.093,0.650,1.231,1.788,2.345,2.926,3.483,4.040,4.598,5.155,5.712,6.269,6.827,7.384,7.941,8.499,9.056,9.613,10.194,10.751,11.308,11.865,12.423,12.980,13.537,14.095,14.675,15.232,15.766,16.324,16.811,17.369,17.949,18.576,19.156,19.714,20.294,20.828,21.409,21.966,22.523,23.081,23.638,24.195,24.752,25.310,25.797,26.355,26.912,27.562,28.143,28.700,29.257,29.791,30.372,30.929,31.486,32.044,32.624,33.181,33.715,34.273,34.760,35.318,35.875,36.525,37.105,37.663,38.243,38.777,39.335,39.892,40.449,41.006,41.587,42.144,42.701,43.236,43.723,44.280,44.861,45.511,46.068,46.649,47.229,47.763,48.321,48.878,49.435,49.993,50.573,51.107,51.664,52.222,52.802,53.359,53.917,54.474,55.055,55.612,56.192,56.726,57.284,57.841,58.398,58.955,59.536,60.093,60.651,61.208,61.788,62.346,62.903,63.460,64.017,64.598,65.155,65.689,66.270,66.827,67.384,67.942,68.499,69.056,69.613,70.171,70.635,71.192,71.773,72.423,73.004,73.561,74.141,74.675,75.233,75.790,76.347,76.904,77.485,78.042,78.600,79.157,79.737,80.295,80.852,81.409,81.966,82.524,83.104,83.638,84.196,84.776,85.310,85.867,86.448,87.005,87.562,88.120,88.584,89.141,89.722], MUS_DUR = 98.691;   // generado por tools/beats.py (108 bpm)
 const Snd = { ctx: null, S: null, on: false, prop: null }; window.__snd = Snd;
 // la música se descarga mientras se ve la pantalla de inicio, para que suene en cuanto se pulse «Comenzar»
 if (!VIDEO) { Snd.pre = new Audio('musica.mp3?v=' + window.VER); Snd.pre.preload = 'auto'; Snd.pre.load(); }
@@ -80,6 +82,12 @@ Snd.start = () => {
     document.addEventListener('visibilitychange', () => { document.hidden ? a.pause() : a.play().catch(() => {}); });
     Snd.musica = a;
   } catch (e) {}
+};
+// segundos hasta el siguiente pulso de la música (0 si no suena): ahí caen el sonido y la entrada de cada tarjeta
+Snd.nextBeat = () => {
+  const a = Snd.musica; if (!a || a.paused || !Snd.on) return 0;
+  const ct = a.currentTime + .04, b = BEATS.find(x => x > ct);
+  return Math.min(1, b != null ? b - a.currentTime : MUS_DUR - a.currentTime + BEATS[0]);
 };
 Snd.now = () => Snd.ctx ? Snd.ctx.currentTime + .03 : 0;
 Snd.fire = fn => { if (Snd.ctx && Snd.on) try { fn(Snd.S, Snd.now()); } catch (e) {} };

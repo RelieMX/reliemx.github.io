@@ -5,6 +5,9 @@
 <script>
 // Actualización sin Ctrl+F5: si la página que dio el navegador (de su caché) no es la última publicada, se recarga sola con la nueva
 window.VER = '/*VER*/';
+// al recargar (F5) el recorrido siempre empieza desde el principio: el navegador no restaura la posición de scroll
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+scrollTo(0, 0); addEventListener('load', () => scrollTo(0, 0));
 fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = v.trim(); if (!v || v === VER) return;
   const u = new URL(location.href); if (u.searchParams.get('v') === v) return;   // nunca en bucle

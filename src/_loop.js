@@ -1,8 +1,8 @@
 // ---------- Eventos sonoros del recorrido (umbrales de avance) ----------
-const PENTA = [NOTE.F5, NOTE.A5, NOTE.C6, NOTE.G5, NOTE.D6, NOTE.F6];
-const SCENE_SFX = [
-  [.1, (S, at) => S.pad([NOTE.F3, NOTE.C4, NOTE.A4], at, 4.5, .022)],
-  ...DATA.map((d, i) => [d.p - W2 * .9, (S, at) => { const front = d.depth < 15; S.chime(front ? PENTA[i] : PENTA[i] / 2, at, front ? .12 : .09, front ? -.35 : .35); S.whoosh(at, 2.2, .035, 400, 1800, front ? -.7 : .7, front ? .7 : -.7); }]),
+const PENTA = [NOTE.F5, NOTE.Ab5, NOTE.C6, NOTE.Bb5, NOTE.Eb6, NOTE.F6, NOTE.C6, NOTE.Ab5];   // pentatónica de fa menor
+const METRIC_SFX = DATA.map((d, i) => (S, at) => { const front = d.depth < 15, n = PENTA[i % PENTA.length]; S.chime(front ? n : n / 2, at, front ? .12 : .09, front ? -.35 : .35); S.whoosh(at, 2.2, .035, 400, 1800, front ? -.7 : .7, front ? .7 : -.7); });
+const SCENE_SFX = [   // en la web las cifras no van aquí: suenan al pulso de la música junto con su tarjeta (ver bucle web)
+  [.1, (S, at) => S.pad([NOTE.F3, NOTE.C4, NOTE.Ab4], at, 4.5, .022)],
   [.8, (S, at) => S.pad(CHORD, at, 5, .03)],
   [.99, (S, at) => { S.pad(CHORD.map(f => f * 2), at, 6, .03); S.chime(NOTE.F5, at + .2, .1); S.chime(NOTE.C6, at + .55, .08); S.chime(NOTE.F6, at + .95, .06); }],
 ];
@@ -32,7 +32,10 @@ function step(dt, t) {
     it.g.visible = pS > it.p - W2 && pS < it.p + W2;
     if (!it.g.visible) return;
     placeItem(it, pS);
-    const enter = sm(it.p - W2, it.p - W2 * .35, pS), leave = sm(it.p + W2 * .35, it.p + W2, pS);
+    // web: la cifra y su tarjeta esperan al pulso de la música (it.rel) y entran justo con su sonido
+    let enter = sm(it.p - W2, it.p - W2 * .35, pS);
+    if (!VIDEO) enter = it.rel == null || t < it.rel ? 0 : Math.min(enter, .22 + .78 * ease3((t - it.rel) / .7));
+    const leave = sm(it.p + W2 * .35, it.p + W2, pS);
     it.glyphs.forEach((gm, j) => { const n = it.glyphs.length, a = Math.min(1, Math.max(0, enter * (n + 1.5) - j)), b = Math.min(1, Math.max(0, leave * (n + 1.5) - (n - 1 - j))); const e = 1 - Math.pow(1 - a, 3), f = b * b; gm.scale.set(1, Math.max(.001, e * (1 - f)), 1); gm.position.y = (1 - e) * -it.size * .3 + f * it.size * .3; gm.rotation.y = Math.sin(t * .6 + j) * .03; });
     // tarjeta: sube y se asienta con un leve rebote; luego la barra crece y la miniatura de la pieza entra girando
     const out = 1 - sm(0, .6, leave), kc = sm(.22, .72, enter), eb = 1 + 2.2 * Math.pow(kc - 1, 3) + 1.2 * Math.pow(kc - 1, 2);
@@ -115,6 +118,12 @@ if (!VIDEO) {
     if (auto) { scrollBy(0, span() / 80 * dt); readScroll(); if (p >= .999) setAuto(false); }
     pS += (p - pS) * (reduced || snap ? 1 : 1 - Math.pow(.06, dt));
     if (pS > prevS) SCENE_SFX.forEach(([th, fn]) => { if (prevS < th && pS >= th) Snd.fire(fn); });
+    items.forEach((it, i) => {   // cada cifra se agenda al siguiente pulso de la música; sonido y entrada van juntos
+      if (pS < it.p - W2) { it.rel = null; return; }
+      if (it.rel != null) return;
+      const d = Snd.nextBeat(); it.rel = clock.elapsedTime + d;
+      if (pS > prevS) Snd.fire((S, at) => METRIC_SFX[i](S, at + d));
+    });
     if (Snd.ctx && Snd.on) { if (!Snd.prop) Snd.prop = Snd.S.prop(Snd.now(), 36000); const f = flyAt(pS); Snd.prop.g.setTargetAtTime(propLevel(f), Snd.ctx.currentTime, .2); Snd.prop.p.setTargetAtTime(Math.max(-.9, Math.min(.9, f * 1.8 - .9)), Snd.ctx.currentTime, .2); }
     prevS = pS;
     step(dt, t);
@@ -146,6 +155,7 @@ if (VIDEO) {
     INTRO_SFX(S).forEach(([ms, f]) => f(ms / 1000 / VS));
     S.air(TOUR0, TOTAL - TOUR0);
     SCENE_SFX.forEach(([th, fn]) => fn(S, th >= .99 ? TOUR0 + TOUR + .1 : tAtP(th)));
+    DATA.forEach((d, i) => METRIC_SFX[i](S, tAtP(d.p - W2 * .9)));
     const pr = S.prop(0, TOTAL); for (let T = 0; T < TOTAL; T += .05) { const f = flyAt(pAt(T)); pr.g.setValueAtTime(propLevel(f), T); pr.p.setValueAtTime(Math.max(-.9, Math.min(.9, f * 1.8 - .9)), T); }
     const buf = await off.startRendering();
     // WAV 16 bits → base64

@@ -100,8 +100,10 @@ button{font:inherit;color:inherit}
 /* Intro motion graphics */
 .intro{position:fixed;inset:0;z-index:50;background:#fff;display:grid;place-items:center;overflow:hidden;touch-action:none;overscroll-behavior:none}
 html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
+/* sin barra de scroll visible (hay barra de progreso propia): al liberar el scroll tras la intro la página no se encoge ni salta */
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 .intro .seal{position:absolute;width:min(300px,56vw);opacity:0}
-.intro .word{position:relative;display:flex;align-items:baseline;font:700 clamp(58px,12vw,168px)/1 "Playfair Display";letter-spacing:-.01em;white-space:nowrap}
+.intro .word{position:relative;will-change:transform,opacity;display:flex;align-items:baseline;font:700 clamp(58px,12vw,168px)/1 "Playfair Display";letter-spacing:-.01em;white-space:nowrap}
 .intro .re{display:inline-flex;color:var(--re-accent)}
 .intro .hat{position:absolute;display:block;background:currentColor;-webkit-mask:url(hat.png) center/100% 100% no-repeat;mask:url(hat.png) center/100% 100% no-repeat;transform-origin:50% 100%}
 .intro .bl{display:inline-block;width:0;height:0;vertical-align:baseline}
@@ -111,8 +113,10 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 .intro .swapbox{position:relative;display:inline-flex}
 .intro .lie{position:absolute;left:0;bottom:0;display:inline-flex}
 .intro .sul{display:inline-flex}
-.intro .line{position:absolute;left:0;right:0;bottom:-.22em;height:2px;background:var(--re-accent);transform:scaleX(0);transform-origin:left}
-.intro .sub{position:absolute;top:calc(50% + clamp(52px,9vw,120px));font:400 11px Poppins;letter-spacing:.32em;text-transform:uppercase;color:var(--re-muted);opacity:0}
+.intro .line{position:absolute;left:0;right:0;bottom:calc(-.1em - 3px);height:2px;background:var(--re-accent);transform:scaleX(0);transform-origin:left}
+/* el nombre cuelga de la palabra (medidas en em de la palabra): mismo aire bajo la línea en cualquier pantalla */
+.intro .subw{position:absolute;left:0;right:0;top:100%;margin-top:calc(.18em + 14px);display:flex;justify-content:center;font-size:inherit;line-height:1}
+.intro .sub{white-space:nowrap;font:400 clamp(11px,1.1vw,14px) Poppins;letter-spacing:.32em;text-transform:uppercase;color:var(--re-muted);opacity:0}
 .intro .sub b{color:var(--re-accent);font-weight:500}
 .skip{position:absolute;right:22px;bottom:20px;border:0;background:none;font:400 10px Poppins;letter-spacing:.22em;text-transform:uppercase;color:var(--re-muted);cursor:pointer;min-height:44px}
 
@@ -142,7 +146,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 .cap .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.1em;margin-bottom:-.1em}.cap .w>span{display:inline-block;will-change:transform}
 .vid .cap{border-left:6px solid var(--re-accent);will-change:clip-path,transform}.vid .cap b{font-size:58px;margin:18px 0 12px}.vid .cap>span{font-size:28px;line-height:1.45}
 .vid .end{opacity:0}.vid .end div{padding:80px 70px;max-width:920px}.vid .end img{height:160px}.vid .end h2{font-size:76px;margin:26px 0 16px}.vid .end p{font-size:30px;margin:0}.vid .end button{display:none}
-.vid .intro .word{font-size:160px}.vid .intro .seal{width:500px}.vid .intro .sub{font-size:22px;top:calc(50% + 175px)}
+.vid .intro .word{font-size:160px}.vid .intro .seal{width:500px}.vid .intro .sub{font-size:22px}
 @media(max-width:760px){.top .meta span{display:none}.top .meta i{display:none}.rail{display:none}.auto span{display:none}.auto{padding:5px}.cap b{font-size:22px}.cap>span{font-size:15.5px;line-height:1.5}.chip{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -167,8 +171,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 <div class="intro" id="intro">
   <div class="gate" id="gate"><img src="logo-ink.png" alt="Reliê"><button type="button" id="go"><i><svg viewBox="0 0 12 12"><path d="M3 1.5l7 4.5-7 4.5z"/></svg></i>Comenzar</button><button type="button" class="quiet" id="mute0">Ver sin sonido</button><small>Experiencia con sonido</small></div>
   <img class="seal" id="seal" src="logo-ink.png" alt="">
-  <div class="word" id="word"><span class="re" id="re"></span><span class="swapbox"><span class="lie" id="lie"></span><span class="sul" id="sul"></span></span><i class="line" id="line"></i></div>
-  <div class="sub" id="sub"><span id="subName"></span> · <b class="anio">2026</b></div>
+  <div class="word" id="word"><span class="re" id="re"></span><span class="swapbox"><span class="lie" id="lie"></span><span class="sul" id="sul"></span></span><i class="line" id="line"></i><span class="subw"><span class="sub" id="sub"><span id="subName"></span> · <b class="anio">2026</b></span></span></div>
   <button class="skip" id="skip" type="button">Saltar intro</button>
 </div>
 

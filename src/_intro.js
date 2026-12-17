@@ -135,7 +135,7 @@ const introSetup = (async () => {
     sulC.forEach((s, i) => { s.style.transform = `translateY(${110 * (1 - eo(seg(t, IT.sul + i * 45, 620)))}%)`; });
     line.style.transform = `scaleX(${eio(seg(t, IT.line, 550))})`;
     const si = eo(seg(t, IT.sub, 550)), so = seg(t, IT.exit, 380); sub.style.opacity = si * (1 - so); sub.style.transform = `translateY(${8 * (1 - si)}px)`;
-    const wo = ei(seg(t, IT.exit, 550)); word.style.opacity = 1 - wo; word.style.transform = `translateY(${-24 * wo}px) scale(${1 - .04 * wo})`;
+    const wo = ei(seg(t, IT.exit, 550)); word.style.opacity = 1 - wo; word.style.transform = `translate3d(0,${-24 * wo}px,0)`;   // sin escala: escalar texto lo hacía temblar
     intro.style.clipPath = `inset(0 0 ${eio(seg(t, IT.wipe, 700)) * 100}% 0)`;
     if (t >= IT.wipe) introResolve();
     return t >= IT.end;

@@ -89,12 +89,14 @@ Snd.nextBeat = () => {
   const ct = a.currentTime + .04, b = BEATS.find(x => x > ct);
   return Math.min(1, b != null ? b - a.currentTime : MUS_DUR - a.currentTime + BEATS[0]);
 };
-// PRUEBA (datos.json "notasAlCompas": true): espera al inicio del siguiente compás (cada 4 pulsos; ahí cambian los acordes)
+// PRUEBA (datos.json "notasAlCompas": true): las cifras entran y salen solo al inicio de un compás (cada 4 pulsos;
+// ahí cambian los acordes). barAfter(min): segundos hasta el primer inicio de compás que llegue después de `min` segundos.
 const BARS = BEATS.filter((_, i) => i % 4 === 0);
-Snd.nextBar = () => {
-  const a = Snd.musica; if (!a || a.paused || !Snd.on) return 0;
-  const ct = a.currentTime + .04, b = BARS.find(x => x > ct);
-  return Math.min(2.5, b != null ? b - a.currentTime : MUS_DUR - a.currentTime + BARS[0]);
+Snd.barLen = (BARS[BARS.length - 1] - BARS[0]) / (BARS.length - 1);
+Snd.barAfter = (min = 0) => {
+  const a = Snd.musica; if (!a || a.paused || !Snd.on) return min;   // sin música: solo respeta el tiempo mínimo
+  const ct = a.currentTime + Math.max(.04, min), b = BARS.find(x => x > ct);
+  return b != null ? b - a.currentTime : MUS_DUR - a.currentTime + (BARS.find(x => x > ct - MUS_DUR) ?? BARS[0]);
 };
 Snd.now = () => Snd.ctx ? Snd.ctx.currentTime + .03 : 0;
 Snd.fire = fn => { if (Snd.ctx && Snd.on) try { fn(Snd.S, Snd.now()); } catch (e) {} };

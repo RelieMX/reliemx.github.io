@@ -66,15 +66,17 @@ const INTRO_SFX = S => [
   [6750, at => S.whoosh(at, .9, .06, 300, 2600)],
 ];
 const Snd = { ctx: null, S: null, on: false, prop: null }; window.__snd = Snd;
+// la música se descarga mientras se ve la pantalla de inicio, para que suene en cuanto se pulse «Comenzar»
+if (!VIDEO) { Snd.pre = new Audio('musica.mp3?v=' + window.VER); Snd.pre.preload = 'auto'; Snd.pre.load(); }
 Snd.start = () => {
   if (Snd.ctx) return;
   try { Snd.ctx = new (window.AudioContext || window.webkitAudioContext)(); Snd.S = buildSynth(Snd.ctx, Snd.ctx.destination); Snd.on = true; } catch (e) { Snd.ctx = null; return; }
   // música de fondo (jazz lounge con saxofón, «Romantic 01» de Mixkit, licencia libre sin atribución): apenas perceptible,
   // entra suave y pasa por el mismo master, así que el botón de silencio también la apaga
-  try {
-    const a = new Audio('musica.mp3?v=' + window.VER); a.loop = true; a.preload = 'auto';
+  if (Snd.pre) try {
+    const a = Snd.pre; a.loop = true;
     const g = Snd.ctx.createGain(); g.gain.value = 0; Snd.ctx.createMediaElementSource(a).connect(g); g.connect(Snd.S.master);
-    a.play().then(() => g.gain.setTargetAtTime(.07, Snd.ctx.currentTime + 1, 2.5)).catch(() => {});
+    g.gain.setTargetAtTime(.07, Snd.ctx.currentTime, .35); a.play().catch(() => {});   // arranca con el clic (ya precargada)
     document.addEventListener('visibilitychange', () => { document.hidden ? a.pause() : a.play().catch(() => {}); });
     Snd.musica = a;
   } catch (e) {}

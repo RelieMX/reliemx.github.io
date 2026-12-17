@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 // Actualización sin Ctrl+F5: si la página que dio el navegador (de su caché) no es la última publicada, se recarga sola con la nueva
-window.VER = '554d5b57fd';
+window.VER = 'f02cd6096d';
 fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = v.trim(); if (!v || v === VER) return;
   const u = new URL(location.href); if (u.searchParams.get('v') === v) return;   // nunca en bucle
@@ -169,13 +169,13 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
   <button class="skip" id="skip" type="button">Saltar intro</button>
 </div>
 
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js?v=554d5b57fd"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js?v=f02cd6096d"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { RoomEnvironment } from './lib/RoomEnvironment.js?v=554d5b57fd';
-import { FontLoader } from './lib/FontLoader.js?v=554d5b57fd';
-import { TextGeometry } from './lib/TextGeometry.js?v=554d5b57fd';
-import { cargarDatos, fmt, fmtCorto, punto, textCanvas, fit, reduced } from './lib/relie.js?v=554d5b57fd';
+import { RoomEnvironment } from './lib/RoomEnvironment.js?v=f02cd6096d';
+import { FontLoader } from './lib/FontLoader.js?v=f02cd6096d';
+import { TextGeometry } from './lib/TextGeometry.js?v=f02cd6096d';
+import { cargarDatos, fmt, fmtCorto, punto, textCanvas, fit, reduced } from './lib/relie.js?v=f02cd6096d';
 
 {
 // ---------- Datos del proyecto (datos.json, junto a este index.html) ----------
@@ -257,7 +257,16 @@ const INTRO_SFX = S => [
 const Snd = { ctx: null, S: null, on: false, prop: null }; window.__snd = Snd;
 Snd.start = () => {
   if (Snd.ctx) return;
-  try { Snd.ctx = new (window.AudioContext || window.webkitAudioContext)(); Snd.S = buildSynth(Snd.ctx, Snd.ctx.destination); Snd.on = true; } catch (e) { Snd.ctx = null; }
+  try { Snd.ctx = new (window.AudioContext || window.webkitAudioContext)(); Snd.S = buildSynth(Snd.ctx, Snd.ctx.destination); Snd.on = true; } catch (e) { Snd.ctx = null; return; }
+  // música de fondo (jazz lounge con saxofón, «Romantic 01» de Mixkit, licencia libre sin atribución): apenas perceptible,
+  // entra suave y pasa por el mismo master, así que el botón de silencio también la apaga
+  try {
+    const a = new Audio('musica.mp3?v=' + window.VER); a.loop = true; a.preload = 'auto';
+    const g = Snd.ctx.createGain(); g.gain.value = 0; Snd.ctx.createMediaElementSource(a).connect(g); g.connect(Snd.S.master);
+    a.play().then(() => g.gain.setTargetAtTime(.07, Snd.ctx.currentTime + 1, 2.5)).catch(() => {});
+    document.addEventListener('visibilitychange', () => { document.hidden ? a.pause() : a.play().catch(() => {}); });
+    Snd.musica = a;
+  } catch (e) {}
 };
 Snd.now = () => Snd.ctx ? Snd.ctx.currentTime + .03 : 0;
 Snd.fire = fn => { if (Snd.ctx && Snd.on) try { fn(Snd.S, Snd.now()); } catch (e) {} };
@@ -340,7 +349,7 @@ if (!VIDEO) {
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = /^(data:|blob:|https?:)/.test(src) ? src : src + (src.includes('?') ? '&' : '?') + 'v=' + window.VER; });
 await Promise.all(['400 40px "Playfair Display"', '700 40px "Playfair Display"', '900 40px "Playfair Display"', '300 20px Poppins', '400 20px Poppins', '500 20px Poppins', '600 20px Poppins'].map(f => document.fonts.load(f))).catch(() => {});
 const [logoK, logoW] = await Promise.all(['logo-ink.png', 'logo-white.png'].map(loadImg));
-const pf = await new Promise((res, rej) => new FontLoader().load('lib/playfair-700.typeface.json?v=554d5b57fd', res, undefined, rej));
+const pf = await new Promise((res, rej) => new FontLoader().load('lib/playfair-700.typeface.json?v=f02cd6096d', res, undefined, rej));
 
 const tex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; };
 const M = Object.fromEntries(CLIENTE.metricas.map(m => [m.id, m]));
